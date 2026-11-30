@@ -2,9 +2,15 @@ package cn.geoair.map.tile.forge.fuser.image;
 
 import cn.geoair.map.tile.forge.fuser.utils.TileImageUtils;
 import cn.geoair.map.tile.forge.fuser.utils.TileResourceLimits;
+import cn.geoair.tools.image.GirImageCodec;
+import cn.geoair.tools.image.GirImageEncodeOptions;
+import cn.geoair.tools.image.GirImageFormat;
+import cn.geoair.tools.image.GirImageFormats;
+import cn.geoair.tools.image.GirImageResult;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -18,7 +24,19 @@ public final class TileImageFormats {
     public static String detect(byte[] bytes) throws IOException {
         if (bytes == null || bytes.length == 0) throw new IOException("图片内容为空");
         if (bytes.length > TileResourceLimits.getMaxTileBytes()) throw new IOException("图片数据超过大小限制");
-        try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+        if (commonFormat(bytes) != null) {
+            GirImageEncodeOptions headerOptions = ordinaryOptions();
+            // 这里只读取头部，随后由原限制抛出原来的参数异常；不会分配完整像素缓冲。
+            headerOptions.setMaxPixels(Long.MAX_VALUE);
+            headerOptions.setMaxWidth(Integer.MAX_VALUE);
+            headerOptions.setMaxHeight(Integer.MAX_VALUE);
+            GirImageResult result = GirImageCodec.inspect(bytes, headerOptions);
+            // 公共像素上限之外，保留瓦片原有的宽、高单边限制，且在完整解码之前检查。
+            TileResourceLimits.validateImageDimensions(result.getWidth(), result.getHeight());
+            return result.getFormat().getCanonicalName();
+        }
+        // GIF等既有格式仍交给原有ImageIO识别，不因公共核心只开放PNG/JPEG而收窄。
+        try (ImageInputStream input = new MemoryCacheImageInputStream(new ByteArrayInputStream(bytes))) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) throw new IOException("无法识别图片格式");
             ImageReader reader = readers.next();
@@ -37,12 +55,34 @@ public final class TileImageFormats {
     }
 
     public static byte[] toPng(byte[] bytes) throws IOException {
-        // 即使文件头是 PNG 也经过尺寸校验，避免仅检查魔数绕过解码限制。
+        String actual = detect(bytes);
+        if (commonFormat(bytes) != null) {
+            byte[] converted = GirImageCodec.convert(bytes, GirImageFormat.PNG, ordinaryOptions()).getBytes();
+            // 旧toPng方法对PNG返回副本，其他普通转换入口仍可保持原字节透传。
+            return "png".equals(actual) ? converted.clone() : converted;
+        }
         BufferedImage image = TileImageUtils.readImage(bytes);
         if (image == null) throw new IOException("瓦片不是可读取的图片");
         try {
-            if ("png".equals(detect(bytes))) return bytes.clone();
-            return TileImageUtils.writeImage(image, "png");
+            return GirImageCodec.encode(image, GirImageFormat.PNG, ordinaryOptions());
         } finally { image.flush(); }
+    }
+
+    /** 仅签名分类，未知格式继续由既有分支处理；完整头部校验在inspect中执行。 */
+    public static GirImageFormat commonFormat(byte[] bytes) {
+        try { return GirImageFormats.detect(bytes); }
+        catch (IOException unknownFormat) { return null; }
+    }
+
+    /** 将原瓦片限制传给公共核心，避免引入公共默认值后放宽现有限制。 */
+    public static GirImageEncodeOptions ordinaryOptions() {
+        GirImageEncodeOptions options = new GirImageEncodeOptions();
+        options.setMaxInputBytes(TileResourceLimits.getMaxTileBytes());
+        options.setMaxOutputBytes(TileResourceLimits.getMaxTileBytes());
+        options.setMaxPixels(TileResourceLimits.getMaxImagePixels());
+        options.setMaxWidth(TileResourceLimits.getMaxImageWidth());
+        options.setMaxHeight(TileResourceLimits.getMaxImageHeight());
+        options.setOptimizeHuffmanTables(true);
+        return options;
     }
 }

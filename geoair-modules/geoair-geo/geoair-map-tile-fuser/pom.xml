@@ -43,6 +43,11 @@
     </scm>
 
     <dependencies>
+        <dependency>
+            <groupId>cn.geoair.devkit</groupId>
+            <artifactId>geoair-tools</artifactId>
+            <version>${geoair.version}</version>
+        </dependency>
         <!-- 独立驱动测试需要加载框架的 Spring Bean 适配器，业务应用自行提供 Spring。 -->
         <dependency>
             <groupId>org.springframework</groupId>

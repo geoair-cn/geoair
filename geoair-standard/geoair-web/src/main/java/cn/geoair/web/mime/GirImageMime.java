@@ -2,8 +2,29 @@ package cn.geoair.web.mime;
 
 import cn.geoair.base.log.GiLogger;
 import cn.geoair.base.log.GirLoggerFactory;
+import cn.geoair.tools.image.GirImageFormat;
 
 public class GirImageMime extends BaseMimeType {
+
+    /**
+     * 将公共编解码结果映射到已有 MIME 单例，不改变其他图片格式的既有语义。
+     *
+     * @param imageFormat 已识别或选定的 PNG/JPEG 格式
+     * @return 对应的标准 MIME
+     */
+    public static GirImageMime fromImageFormat(GirImageFormat imageFormat) {
+        if (imageFormat == null) {
+            throw new IllegalArgumentException("图片实际格式尚未确定");
+        }
+        switch (imageFormat) {
+            case PNG:
+                return png;
+            case JPEG:
+                return jpeg;
+            default:
+                throw new IllegalArgumentException("图片输出仅支持 PNG 或 JPEG");
+        }
+    }
 
 
     private static GiLogger log = GirLoggerFactory.getLogger(GirImageMime.class);

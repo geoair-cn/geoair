@@ -42,6 +42,13 @@
   <properties></properties>
   <dependencies>
 
+    <!-- 普通图片参数解析复用仅依赖 JDK 的公共核心。 -->
+    <dependency>
+      <groupId>cn.geoair.devkit</groupId>
+      <artifactId>geoair-tools</artifactId>
+      <version>${geoair.version}</version>
+    </dependency>
+
     <dependency>
       <groupId>cn.geoair.devkit</groupId>
       <artifactId>geoair-base</artifactId>
