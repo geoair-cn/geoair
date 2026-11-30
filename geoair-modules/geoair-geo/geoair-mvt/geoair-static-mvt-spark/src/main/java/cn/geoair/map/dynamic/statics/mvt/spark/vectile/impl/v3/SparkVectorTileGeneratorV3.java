@@ -7,6 +7,7 @@ import cn.geoair.map.dynamic.adv.query.IAdvExecutor;
 import cn.geoair.map.dynamic.adv.query.result.GirAdvOneRow;
 import cn.geoair.map.dynamic.adv.spring.AdvExecutorFactory;
 import cn.geoair.map.dynamic.mvt.tools.model.PbfInfo;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryException;
 import cn.geoair.map.dynamic.statics.mvt.spark.vectile.dto.DataSourceConfig;
 import cn.geoair.map.dynamic.statics.mvt.spark.vectile.dto.TileSliceParameter;
 import cn.geoair.map.dynamic.statics.mvt.spark.vectile.dto.v3.MultiLayerTileSliceParameter;
@@ -39,6 +40,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -90,61 +92,79 @@ public class SparkVectorTileGeneratorV3 implements Serializable {
      */
     public void doGenerate(
             MultiLayerTileSliceParameter parameter, GiProgressReporter percentReporter) throws Exception {
+        lastStats = null;
         validateParameter(parameter);
+        parameter = parameter.copy();
         if (resolveOutputType(parameter) == V3TileOutputType.POSTGRESQL) {
             createTableIfAbsent(parameter);
         }
 
         V3ProgressTracker tracker = V3ProgressTracker.init(sparkSession, isArchiveOutput(parameter) ? 4 : 3, percentReporter);
         LongAccumulator featuresRead = tracker.getFeaturesRead();
+        boolean geometryFailureObserved = false;
+        try {
+            tracker.setStageName("读取并转换多图层数据");
+            JavaPairRDD<String, V3TileFeatureGroup> allTileFeatures = null;
+            for (MvtLayerSliceParameter layer : parameter.getLayers()) {
+                TileSliceParameter readParameter = V3LegacyParameterAdapter.toReadParameter(parameter, layer);
+                JavaRDD<GirAdvOneRow> source = V3FeatureReaderFactory.getReader(layer)
+                        .read(sparkSession, layer)
+                        .map(row -> {
+                            if (row != null) {
+                                featuresRead.add(1L);
+                            }
+                            return row;
+                        });
+                JavaPairRDD<String, V3TileFeatureGroup> current = source
+                        .map(V3SparkTaskFunctions.newTransformFunction(readParameter,
+                                layer.getGeometryMode(), tracker.getEmptyGeometryFeatures(),
+                                tracker.getRejectedGeometryFeatures(), tracker.getGeometryFailures()))
+                        .filter(row -> row != null)
+                        .flatMapToPair(new V3SparkTaskFunctions.LayerMapToTileFunction(layer.getLayerName(), readParameter));
+                allTileFeatures = allTileFeatures == null ? current : allTileFeatures.union(current);
+            }
+            if (allTileFeatures == null) {
+                return;
+            }
+            tracker.completeStage("图层数: " + parameter.getLayers().size());
 
-        tracker.setStageName("读取并转换多图层数据");
-        JavaPairRDD<String, V3TileFeatureGroup> allTileFeatures = null;
-        for (MvtLayerSliceParameter layer : parameter.getLayers()) {
-            TileSliceParameter readParameter = V3LegacyParameterAdapter.toReadParameter(parameter, layer);
-            JavaRDD<GirAdvOneRow> source = V3FeatureReaderFactory.getReader(layer)
-                    .read(sparkSession, layer)
-                    .map(row -> {
-                        if (row != null) {
-                            featuresRead.add(1L);
-                        }
-                        return row;
-                    });
-            JavaPairRDD<String, V3TileFeatureGroup> current = source
-                    .map(V3SparkTaskFunctions.newTransformFunction(readParameter))
-                    .filter(row -> row != null)
-                    .flatMapToPair(new V3SparkTaskFunctions.LayerMapToTileFunction(layer.getLayerName(), readParameter));
-            allTileFeatures = allTileFeatures == null ? current : allTileFeatures.union(current);
-        }
-        if (allTileFeatures == null) {
-            return;
-        }
-        tracker.completeStage("图层数: " + parameter.getLayers().size());
+            tracker.setStageName("聚合多图层瓦片");
+            int partitionNum = Math.max(1, parameter.getReducePartitionNum());
+            JavaPairRDD<String, V3TileFeatureGroup> aggregated = allTileFeatures.reduceByKey(
+                    new V3SparkTaskFunctions.MergeTileFeatureGroupFunction(
+                            parameter.getLayers(), parameter.getOutGridSrid()), partitionNum);
+            tracker.completeStage("目标分区: " + partitionNum);
 
-        tracker.setStageName("聚合多图层瓦片");
-        int partitionNum = Math.max(1, parameter.getReducePartitionNum());
-        JavaPairRDD<String, V3TileFeatureGroup> aggregated = allTileFeatures.reduceByKey(
-                new V3SparkTaskFunctions.MergeTileFeatureGroupFunction(
-                        parameter.getLayers(), parameter.getOutGridSrid()), partitionNum);
-        tracker.completeStage("目标分区: " + partitionNum);
-
-        tracker.setStageName("写入多图层瓦片");
-        writeTiles(aggregated, parameter, tracker);
-        tracker.completeStage();
-        writeOutputMetadata(parameter);
-        if (isArchiveOutput(parameter)) {
-            tracker.setStageName("归档多图层瓦片");
-            archiveTiles(parameter);
+            tracker.setStageName("写入多图层瓦片");
+            writeTiles(aggregated, parameter, tracker);
             tracker.completeStage();
+            writeOutputMetadata(parameter);
+            if (isArchiveOutput(parameter)) {
+                tracker.setStageName("归档多图层瓦片");
+                archiveTiles(parameter);
+                tracker.completeStage();
+            }
+            tracker.printSummary();
+        } catch (Exception e) {
+            // Spark 监听事件异步到达；已确认几何失败的任务在快照中至少记一次，避免假报零失败。
+            geometryFailureObserved = containsGeometryFailure(e);
+            throw e;
+        } finally {
+            try {
+                // 失败任务也保留已完成写出的统计；失败尝试数不等于唯一失败业务要素数。
+                lastStats = new V3TileWriteStats(
+                        tracker.getTilesWritten().value(),
+                        tracker.getBytesWritten().value(),
+                        tracker.getBatchesWritten().value(),
+                        tracker.getFeaturesRead().value(),
+                        archiveFileSize(parameter), tracker.getEmptyGeometryFeatures().value(),
+                        tracker.getPointFeaturesWritten().value(), tracker.getLineFeaturesWritten().value(),
+                        tracker.getPolygonFeaturesWritten().value(), tracker.getRejectedGeometryFeatures().value(),
+                        Math.max(tracker.getGeometryFailures().value(), geometryFailureObserved ? 1L : 0L));
+            } finally {
+                tracker.close();
+            }
         }
-        tracker.printSummary();
-        // 记录本次任务的写出统计，供使用方直接读取（无需再遍历目录或查表）
-        lastStats = new V3TileWriteStats(
-                tracker.getTilesWritten().value(),
-                tracker.getBytesWritten().value(),
-                tracker.getBatchesWritten().value(),
-                tracker.getFeaturesRead().value(),
-                archiveFileSize(parameter));
         LOG.info("V3 多图层切片完成，tileSetName:{}，内部图层数:{}，{}",
                 parameter.getTileSetName(), parameter.getLayers().size(), lastStats);
     }
@@ -156,6 +176,23 @@ public class SparkVectorTileGeneratorV3 implements Serializable {
      */
     public V3TileWriteStats getLastStats() {
         return lastStats;
+    }
+
+    private static boolean containsGeometryFailure(Throwable failure) {
+        Throwable current = failure;
+        while (current != null) {
+            String message = current.getMessage();
+            if (current instanceof MvtGeometryException || (message != null
+                    && (message.contains(MvtGeometryException.class.getName())
+                    || message.startsWith("几何输出模式 ")))) {
+                return true;
+            }
+            if (current.getCause() == current) {
+                break;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 
     /** 取归档文件大小（非归档输出返回 0），文件不存在时返回 0 */
@@ -199,6 +236,9 @@ public class SparkVectorTileGeneratorV3 implements Serializable {
         final LongAccumulator tilesWritten = tracker.getTilesWritten();
         final LongAccumulator batchesWritten = tracker.getBatchesWritten();
         final LongAccumulator bytesWritten = tracker.getBytesWritten();
+        final LongAccumulator pointFeaturesWritten = tracker.getPointFeaturesWritten();
+        final LongAccumulator lineFeaturesWritten = tracker.getLineFeaturesWritten();
+        final LongAccumulator polygonFeaturesWritten = tracker.getPolygonFeaturesWritten();
         aggregated.foreachPartition((VoidFunction<Iterator<Tuple2<String, V3TileFeatureGroup>>>) iterator -> {
             DataSourceConfig output = getPostgresqlOutputSource(parameter);
             String table = output.getTableNameForSql();
@@ -208,6 +248,7 @@ public class SparkVectorTileGeneratorV3 implements Serializable {
                 connection.setAutoCommit(false);
                 int batchSize = 0;
                 long batchBytes = 0L;
+                long[] batchGeometryCounts = new long[3];
                 try {
                     while (iterator.hasNext()) {
                         Tuple2<String, V3TileFeatureGroup> item = iterator.next();
@@ -221,6 +262,7 @@ public class SparkVectorTileGeneratorV3 implements Serializable {
                         bindInsert(insert, item._1, pbf, parameter);
                         batchSize++;
                         batchBytes += pbf.getData() == null ? 0L : pbf.getData().length;
+                        countGeometry(pbf, batchGeometryCounts);
                         if (batchSize >= WRITE_BATCH_SIZE) {
                             delete.executeBatch();
                             insert.executeBatch();
@@ -228,6 +270,8 @@ public class SparkVectorTileGeneratorV3 implements Serializable {
                             tilesWritten.add(batchSize);
                             batchesWritten.add(1L);
                             bytesWritten.add(batchBytes);
+                            flushGeometryCounts(batchGeometryCounts, pointFeaturesWritten,
+                                    lineFeaturesWritten, polygonFeaturesWritten);
                             batchSize = 0;
                             batchBytes = 0L;
                         }
@@ -239,6 +283,8 @@ public class SparkVectorTileGeneratorV3 implements Serializable {
                         tilesWritten.add(batchSize);
                         batchesWritten.add(1L);
                         bytesWritten.add(batchBytes);
+                        flushGeometryCounts(batchGeometryCounts, pointFeaturesWritten,
+                                lineFeaturesWritten, polygonFeaturesWritten);
                     }
                 } catch (Exception e) {
                     connection.rollback();
@@ -263,10 +309,14 @@ public class SparkVectorTileGeneratorV3 implements Serializable {
         final LongAccumulator tilesWritten = tracker.getTilesWritten();
         final LongAccumulator batchesWritten = tracker.getBatchesWritten();
         final LongAccumulator bytesWritten = tracker.getBytesWritten();
+        final LongAccumulator pointFeaturesWritten = tracker.getPointFeaturesWritten();
+        final LongAccumulator lineFeaturesWritten = tracker.getLineFeaturesWritten();
+        final LongAccumulator polygonFeaturesWritten = tracker.getPolygonFeaturesWritten();
         final V3TileOutputConfig outputConfig = parameter.getOutputConfig();
         aggregated.foreachPartition((VoidFunction<Iterator<Tuple2<String, V3TileFeatureGroup>>>) iterator -> {
             long partitionTiles = 0L;
             long partitionBytes = 0L;
+            long[] partitionGeometryCounts = new long[3];
             try (V3TileStore store = V3TileStoreFactory.open(outputConfig)) {
                 while (iterator.hasNext()) {
                     Tuple2<String, V3TileFeatureGroup> item = iterator.next();
@@ -280,16 +330,37 @@ public class SparkVectorTileGeneratorV3 implements Serializable {
                     store.writeTile(zxy.getZ(), zxy.getX(), outputY, pbf.getData(), parameter.isGzipPbf());
                     partitionTiles++;
                     partitionBytes += pbf.getData().length;
+                    countGeometry(pbf, partitionGeometryCounts);
                 }
                 if (partitionTiles > 0) {
                     tilesWritten.add(partitionTiles);
                     bytesWritten.add(partitionBytes);
                     batchesWritten.add(1L);
+                    flushGeometryCounts(partitionGeometryCounts, pointFeaturesWritten,
+                            lineFeaturesWritten, polygonFeaturesWritten);
                 }
             } catch (Exception e) {
                 throw new RuntimeException("V3 多图层瓦片写入 " + resolveOutputType(parameter) + " 失败", e);
             }
         });
+    }
+
+    private static void countGeometry(PbfInfo pbf, long[] counts) {
+        if (pbf instanceof V3EncodedTile) {
+            V3EncodedTile tile = (V3EncodedTile) pbf;
+            counts[0] += tile.getPointFeatures();
+            counts[1] += tile.getLineFeatures();
+            counts[2] += tile.getPolygonFeatures();
+        }
+    }
+
+    /** 仅在瓦片写入成功后累计实际 PBF 的几何类型。 */
+    private static void flushGeometryCounts(long[] counts, LongAccumulator points,
+            LongAccumulator lines, LongAccumulator polygons) {
+        points.add(counts[0]);
+        lines.add(counts[1]);
+        polygons.add(counts[2]);
+        Arrays.fill(counts, 0L);
     }
 
     private static void bindDelete(

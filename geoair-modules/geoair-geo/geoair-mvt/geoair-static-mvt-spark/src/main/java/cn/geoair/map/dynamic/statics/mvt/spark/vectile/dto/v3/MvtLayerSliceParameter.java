@@ -1,6 +1,9 @@
 package cn.geoair.map.dynamic.statics.mvt.spark.vectile.dto.v3;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson2.JSONReader;
+import com.alibaba.fastjson2.annotation.JSONType;
+import com.alibaba.fastjson2.annotation.JSONField;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
@@ -22,6 +25,7 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 @Accessors(chain = true)
+@JSONType(deserializeFeatures = JSONReader.Feature.ErrorOnEnumNotMatch)
 public class MvtLayerSliceParameter implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -105,7 +109,8 @@ public class MvtLayerSliceParameter implements Serializable {
     /** PBF 超限时的保留优先级，数值越大越优先保留。 */
     private int priority = 0;
 
-    /** 写入 PBF 时采用的几何表达方式。 */
+    /** 几何表达方式；LABEL_POINT/BOUNDARY 在完整源几何上派生，CENTROID 保留旧语义。 */
+    @JSONField(deserializeUsing = MvtLayerGeometryModeReader.class)
     private MvtLayerGeometryMode geometryMode = MvtLayerGeometryMode.ORIGINAL;
 
     /**
@@ -138,7 +143,26 @@ public class MvtLayerSliceParameter implements Serializable {
         MvtLayerSliceParameter copy = new MvtLayerSliceParameter();
 
         BeanUtil.copyProperties(this, copy);
-
+        copy.setIncludeFields(includeFields == null ? null : new ArrayList<>(includeFields));
+        copy.setExcludeFields(excludeFields == null ? null : new ArrayList<>(excludeFields));
+        copy.setSysIncludeFields(sysIncludeFields == null ? null : new HashSet<>(sysIncludeFields));
+        if (inputConfig != null) {
+            V3LayerInputConfig inputCopy = new V3LayerInputConfig();
+            BeanUtil.copyProperties(inputConfig, inputCopy);
+            if (inputConfig.getGeoJson() != null) {
+                V3GeoJsonInputConfig geoJson = new V3GeoJsonInputConfig();
+                BeanUtil.copyProperties(inputConfig.getGeoJson(), geoJson);
+                List<String> paths = inputConfig.getGeoJson().getPaths();
+                geoJson.setPaths(paths == null ? null : new ArrayList<>(paths));
+                inputCopy.setGeoJson(geoJson);
+            }
+            if (inputConfig.getJdbc() != null) {
+                V3JdbcInputConfig jdbc = new V3JdbcInputConfig();
+                BeanUtil.copyProperties(inputConfig.getJdbc(), jdbc);
+                inputCopy.setJdbc(jdbc);
+            }
+            copy.setInputConfig(inputCopy);
+        }
         return copy;
     }
 }

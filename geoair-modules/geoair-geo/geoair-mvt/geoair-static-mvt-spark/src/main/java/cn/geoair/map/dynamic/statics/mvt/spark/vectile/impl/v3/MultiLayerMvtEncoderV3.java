@@ -4,6 +4,9 @@ import cn.geoair.base.log.GiLogger;
 import cn.geoair.base.log.GirLoggerFactory;
 import cn.geoair.map.dynamic.adv.query.result.GirAdvOneRow;
 import cn.geoair.map.dynamic.mvt.tools.PipelineBuilder;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryMode;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryTransform;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtFeatureIdentity;
 import cn.geoair.map.dynamic.mvt.tools.model.PbfInfo;
 import cn.geoair.map.dynamic.statics.mvt.spark.vectile.dto.v3.MultiLayerTileSliceParameter;
 import cn.geoair.map.dynamic.statics.mvt.spark.vectile.dto.v3.MvtLayerGeometryMode;
@@ -31,7 +34,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Set;
 
 /**
@@ -76,6 +78,74 @@ public final class MultiLayerMvtEncoderV3 {
     private MultiLayerMvtEncoderV3() {
     }
 
+    private static boolean isDerivedMode(MvtLayerSliceParameter layer) {
+        return layer.getGeometryMode() == MvtLayerGeometryMode.LABEL_POINT
+                || layer.getGeometryMode() == MvtLayerGeometryMode.BOUNDARY;
+    }
+
+    /**
+     * 兼容直接调用编码器的旧入口：未标记的几何必须是完整目标坐标几何。
+     * 常规 Spark 流程已在源阶段派生，这里只校验标记，不重复求边界或注记点。
+     */
+    private static void prepareUnmarkedGeometry(Map<String, List<GirAdvOneRow>> features,
+            MultiLayerTileSliceParameter parameter) {
+        for (MvtLayerSliceParameter layer : parameter.getLayers()) {
+            if (!isDerivedMode(layer)) {
+                continue;
+            }
+            List<GirAdvOneRow> rows = features.get(layer.getLayerName());
+            if (rows == null || rows.isEmpty()) {
+                continue;
+            }
+            List<GirAdvOneRow> prepared = new ArrayList<>(rows.size());
+            for (GirAdvOneRow row : rows) {
+                Object marker = row.get(V3GeometryPreparation.GEOMETRY_MODE_KEY);
+                if (marker == layer.getGeometryMode()) {
+                    prepared.add(row);
+                    continue;
+                }
+                if (marker != null || row.containsKey(V3GeometryPreparation.GEOMETRY_MODE_KEY)) {
+                    throw new IllegalArgumentException("几何输出模式与 V3 内部处理标记不一致");
+                }
+                Geometry derived = MvtGeometryTransform.transform(row.getGeometry(layer.getGeomFieldName()),
+                        MvtGeometryMode.valueOf(layer.getGeometryMode().name()));
+                if (derived != null && !derived.isEmpty()) {
+                    GirAdvOneRow copy = GirAdvOneRow.ofByMap(row);
+                    copy.put(layer.getGeomFieldName(), derived);
+                    copy.put(V3GeometryPreparation.GEOMETRY_MODE_KEY, layer.getGeometryMode());
+                    prepared.add(copy);
+                }
+            }
+            features.put(layer.getLayerName(), deduplicateLabelRows(prepared, layer));
+        }
+    }
+
+    /** BBox 分区可重复读取完整要素；只依据明确配置的业务 ID 合并这些传输副本。 */
+    private static List<GirAdvOneRow> deduplicateLabelRows(List<GirAdvOneRow> rows,
+            MvtLayerSliceParameter layer) {
+        if (layer.getGeometryMode() != MvtLayerGeometryMode.LABEL_POINT
+                || layer.getIdFieldName() == null || layer.getIdFieldName().trim().isEmpty()) {
+            return rows;
+        }
+        Map<Object, Geometry> seen = new HashMap<>();
+        List<GirAdvOneRow> result = new ArrayList<>(rows.size());
+        for (GirAdvOneRow row : rows) {
+            Object id = row.get(layer.getIdFieldName());
+            if (id == null) {
+                result.add(row);
+                continue;
+            }
+            Geometry geometry = row.getGeometry(layer.getGeomFieldName());
+            Geometry previous = seen.putIfAbsent(id, geometry);
+            if (previous == null) {
+                result.add(row);
+            } else if (!previous.equalsExact(geometry)) {
+                throw new IllegalArgumentException("几何输出模式 LABEL_POINT 失败：同一业务 ID 对应不同代表点");
+            }
+        }
+        return result;
+    }
+
     /**
      * 编码一个 tileId 对应的全部内部图层。
      *
@@ -90,13 +160,16 @@ public final class MultiLayerMvtEncoderV3 {
         Envelope envelope = TileUtils.getTileEnvelope(
                 zxy.getZ(), zxy.getX(), zxy.getY(), parameter.getOutGridSrid());
         Map<String, List<GirAdvOneRow>> features = group.copyFeaturesByLayer();
+        prepareUnmarkedGeometry(features, parameter);
         // 图层要素数限制在这里只做一次：Spark 侧每次 merge 都会触发聚合逻辑，
         // 带排序/几何序列化的密度裁剪放在那里会被放大成平方级开销
         applyFeatureLimits(features, envelope, parameter);
         // 点聚合只依赖图层配置与本瓦片范围，先做一次，后续所有编码轮次复用结果
         clusterPoints(features, envelope, parameter);
         byte[] encoded = encodeWithTileLimit(features, envelope, zxy.getZ(), parameter);
-        return new PbfInfo().setData(encoded).setZoom(zxy.getZ()).setGridSrid(parameter.getOutGridSrid());
+        V3EncodedTile result = V3EncodedTile.of(encoded);
+        result.setZoom(zxy.getZ()).setGridSrid(parameter.getOutGridSrid());
+        return result;
     }
 
 
@@ -122,7 +195,7 @@ public final class MultiLayerMvtEncoderV3 {
                 continue;
             }
             List<GirAdvOneRow> result = rows;
-            if (layer.isCoalesceDensestAsNeeded()) {
+            if (layer.isCoalesceDensestAsNeeded() && !isDerivedMode(layer)) {
                 result = V3FeatureUtils.coalesceBySpatialDensity(
                         result, limit, layer.getGeomFieldName(), envelope, isGeographic);
             }
@@ -354,18 +427,26 @@ public final class MultiLayerMvtEncoderV3 {
                 if (geometry == null || geometry.isEmpty()) {
                     continue;
                 }
-                if (degradeGeometry) {
+                if (degradeGeometry && !isDerivedMode(layer)) {
                     geometry = degrade(geometry);
                     if (geometry == null || geometry.isEmpty()) {
                         continue;
                     }
+                }
+                if (layer.getGeometryMode() == MvtLayerGeometryMode.LABEL_POINT
+                        && !V3GeometryPreparation.ownsLabelPoint(geometry, envelope, parameter.getOutGridSrid())) {
+                    continue;
                 }
                 Geometry screenGeometry = pipeline.transform(geometry);
                 if (screenGeometry == null || screenGeometry.isEmpty()) {
                     continue;
                 }
                 Map<String, Object> attributes = getAttributes(row, layer);
-                if (layer.isGenerateIds()) {
+                Long businessId = layer.getGeometryMode() == MvtLayerGeometryMode.LABEL_POINT
+                        ? MvtFeatureIdentity.numericId(row.get(layer.getIdFieldName())) : null;
+                if (businessId != null) {
+                    encoder.addFeature(layer.getLayerName(), attributes, screenGeometry, businessId);
+                } else if (layer.isGenerateIds() && layer.getGeometryMode() != MvtLayerGeometryMode.LABEL_POINT) {
                     encoder.addFeature(layer.getLayerName(), attributes, screenGeometry, nextFeatureId++);
                 } else {
                     encoder.addFeature(layer.getLayerName(), attributes, screenGeometry);
@@ -431,13 +512,16 @@ public final class MultiLayerMvtEncoderV3 {
                 ? MvtLayerGeometryMode.ORIGINAL : layer.getGeometryMode();
         if (mode == MvtLayerGeometryMode.CENTROID) {
             geometry = geometry.getCentroid();
-        } else if (mode == MvtLayerGeometryMode.BOUNDARY) {
-            geometry = geometry.getBoundary();
+        } else if (mode == MvtLayerGeometryMode.BOUNDARY || mode == MvtLayerGeometryMode.LABEL_POINT) {
+            if (row.get(V3GeometryPreparation.GEOMETRY_MODE_KEY) != mode) {
+                throw new IllegalArgumentException("几何输出模式 " + mode + " 缺少源几何处理标记");
+            }
         }
         if (geometry == null || geometry.isEmpty()) {
             return null;
         }
-        return simplify(geometry, layer, envelope, extraSimplify);
+        return mode == MvtLayerGeometryMode.LABEL_POINT ? geometry.copy()
+                : simplify(geometry, layer, envelope, extraSimplify);
     }
 
     /**
@@ -481,7 +565,8 @@ public final class MultiLayerMvtEncoderV3 {
         List<String> excludeFields = layer.getExcludeFields();
         for (Map.Entry<String, Object> entry : row.entrySet()) {
             String key = entry.getKey();
-            if (key.equals(layer.getGeomFieldName())) {
+            if (key.equals(layer.getGeomFieldName()) || (isDerivedMode(layer)
+                    && key.equals(V3GeometryPreparation.GEOMETRY_MODE_KEY))) {
                 continue;
             }
             boolean included = includeAll || layer.getIncludeFields().contains(key)
@@ -496,7 +581,9 @@ public final class MultiLayerMvtEncoderV3 {
             }
         }
         if (layer.getIdFieldName() != null && !layer.getIdFieldName().trim().isEmpty()) {
-            attributes.put(layer.getIdFieldName(), row.get(layer.getIdFieldName()));
+            Object id = row.get(layer.getIdFieldName());
+            attributes.put(layer.getIdFieldName(), layer.getGeometryMode() == MvtLayerGeometryMode.LABEL_POINT
+                    ? MvtFeatureIdentity.attributeId(id) : id);
         }
         return attributes;
     }
@@ -514,6 +601,9 @@ public final class MultiLayerMvtEncoderV3 {
             return;
         }
         for (MvtLayerSliceParameter layer : parameter.getLayers()) {
+            if (isDerivedMode(layer)) {
+                continue;
+            }
             Integer distance = layer.getCoalesceDistance();
             if (distance == null || distance <= 0) {
                 continue;

@@ -4,15 +4,12 @@ import cn.geoair.base.util.GutilObject;
 import cn.geoair.map.dynamic.adv.query.IAdvExecutor;
 import cn.geoair.map.dynamic.adv.query.result.GirAdvOneRow;
 import cn.geoair.map.dynamic.mvt.dto.TileRequestParams;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryException;
 import cn.geoair.map.dynamic.mvt.tools.param.TileExecParams;
-import cn.geoair.map.dynamic.tools.GirGeoTools;
-import cn.hutool.core.codec.Base64;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
-import org.locationtech.jts.io.WKBReader;
-import org.locationtech.jts.io.WKTReader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +52,7 @@ public class OracleVectorTileExecutor extends AbstractVectorTileExecutor {
         Envelope dataExtent = tileExecParams.getDataExtent();
         if (dataExtent == null || requestParams.getSrid() == null
             || requestParams.getGeomFieldName() == null || requestParams.getDsId() == null) {
-            log.error("缺少必要参数，无法查询瓦片数据，当前参数：{}", requestParams.toString());
+            log.error("缺少必要参数，无法查询瓦片数据");
             return null;
         }
 
@@ -119,35 +116,30 @@ public class OracleVectorTileExecutor extends AbstractVectorTileExecutor {
 
 
     public void featuresTransform(GirAdvOneRow oneRow) {
+        sourceGeometries.incrementAndGet();
         try {
             String upperCase = GEOM_FIELD_ALIAS_IN_SQL.toUpperCase();
 
             Object o = oneRow.get(upperCase);
             if (GutilObject.isEmpty(o)) {
+                emptyGeometries.incrementAndGet();
                 oneRow.remove(upperCase);
+                oneRow.remove(GEOM_FIELD_ALIAS_IN_TRAN);
                 return;
             }
             Geometry geometry = oneRow.getGeometry(upperCase);
-            if (!ObjectUtil.equals(gridSrid, sourceDataSrid)) {
-                geometry = GirGeoTools.defaultInstance().getSridOpt().convert(geometry, sourceDataSrid, gridSrid);
-            }
-            Geometry finalGeometry = geometry;
-            if (geometry != null) {
-                try {
-                    Geometry gridExtentBufferBoxGeom =
-                            this.tileExecParams.getGridExtentBufferBoxGeom();
-                    finalGeometry = gridExtentBufferBoxGeom.intersection(geometry);
-                } catch (Exception e) {
-                    // 裁剪失败时忽略，后续 PipelineBuilder 会再裁剪
-                }
-            }
+            Geometry finalGeometry = prepareSourceGeometry(geometry);
+            oneRow.remove(GEOM_FIELD_ALIAS_IN_TRAN);
             if (finalGeometry != null && !finalGeometry.isEmpty()) {
                 oneRow.put(GEOM_FIELD_ALIAS_IN_TRAN, finalGeometry);
             }
             oneRow.remove(upperCase);
         } catch (Exception e) {
-            log.error("featuresTransform异常", e);
-            throw new RuntimeException("几何转换错误");
+            failedGeometries.incrementAndGet();
+            if (e instanceof MvtGeometryException) {
+                throw (MvtGeometryException) e;
+            }
+            throw new MvtGeometryException(requestParams.getGeometryMode(), "源几何解析、投影或派生失败");
         }
     }
 

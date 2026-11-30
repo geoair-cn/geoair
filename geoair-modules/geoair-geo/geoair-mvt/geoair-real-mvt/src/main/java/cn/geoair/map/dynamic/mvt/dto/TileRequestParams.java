@@ -7,9 +7,22 @@ import cn.geoair.base.util.GutilObject;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.codec.Base32;
 import cn.hutool.core.util.URLUtil;
-import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONReader;
+import com.alibaba.fastjson2.annotation.JSONType;
+import com.alibaba.fastjson2.annotation.JSONField;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryMode;
+import cn.hutool.crypto.digest.DigestUtil;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.Date;
+import java.lang.reflect.Array;
+import org.locationtech.jts.geom.Geometry;
 
 import java.util.List;
 
@@ -17,6 +30,7 @@ import lombok.Data;
 
 
 @Data
+@JSONType(deserializeFeatures = JSONReader.Feature.ErrorOnEnumNotMatch)
 public class TileRequestParams {
     public static GiLogger log = GirLoggerFactory.getLogger();
     @GaModelField(text = "数据库资源ID")
@@ -53,6 +67,13 @@ public class TileRequestParams {
     @GaModelField(text = "字段列表")
     private List<String> keepFieldList;
 
+    @GaModelField(text = "几何输出模式，缺省为原始几何，按枚举名称序列化")
+    @JSONField(deserializeUsing = MvtGeometryModeReader.class)
+    private MvtGeometryMode geometryMode = MvtGeometryMode.ORIGINAL;
+
+    @GaModelField(text = "可选业务标识字段，必须在允许输出字段内，字符串或大整数通过属性保留")
+    private String idFieldName;
+
     private JSONObject tempVariables = new JSONObject();
 
 
@@ -61,14 +82,37 @@ public class TileRequestParams {
             // 缓存未命中，执行原逻辑
             String encode = URLUtil.decode(baseString);
             String s = Base32.decodeStr(encode);
-            TileRequestParams params = JSONUtil.parse(s).toBean(TileRequestParams.class);
+            TileRequestParams params = fromJson(s);
 //            TileRequestParams params = JSON.parseObject(s, TileRequestParams.class);
             return params;
         } catch (Exception e) {
             // 处理异常（如解码失败）
-            throw new RuntimeException(
-                    "Failed to parse TileRequestParams from base32: " + baseString, e);
+            throw new IllegalArgumentException("解析瓦片 Base32 参数失败：编码或几何输出模式无效", e);
         }
+    }
+
+    /** 统一解析入口，旧 JSON 缺省字段仍兼容，未知模式不回退。 */
+    public static TileRequestParams fromJson(String json) {
+        JSONObject object = JSON.parseObject(json);
+        if (object == null) {
+            throw new IllegalArgumentException("瓦片参数不能为空");
+        }
+        MvtGeometryMode mode = MvtGeometryMode.parse(object.getString("geometryMode"));
+        object.put("geometryMode", mode.name());
+        return object.toJavaObject(TileRequestParams.class, JSONReader.Feature.ErrorOnEnumNotMatch);
+    }
+
+    public MvtGeometryMode getGeometryMode() {
+        return geometryMode == null ? MvtGeometryMode.ORIGINAL : geometryMode;
+    }
+
+    public void setGeometryMode(MvtGeometryMode geometryMode) {
+        this.geometryMode = geometryMode == null ? MvtGeometryMode.ORIGINAL : geometryMode;
+    }
+
+    /** 外部执行器/瓦片缓存应使用完整参数身份，避免模式和字段白名单串用；不暴露参数原文。 */
+    public String cacheKey(String layerName, int z, int x, int y) {
+        return DigestUtil.sha256Hex(JSON.toJSONString(this) + "\n" + layerName + "\n" + z + "/" + x + "/" + y);
     }
 
     public String toBase32() {
@@ -91,7 +135,60 @@ public class TileRequestParams {
     public TileRequestParams copy() {
         TileRequestParams params = new TileRequestParams();
         BeanUtil.copyProperties(this, params);
+        params.keepFieldList = keepFieldList == null ? null : new ArrayList<>(keepFieldList);
+        params.tempVariables = copyVariables(tempVariables);
         return params;
+    }
+
+    /** 复制已知可变值并保留自定义对象类型；未知扩展对象沿用旧引用语义，应由 Helper 只读使用。 */
+    public static JSONObject copyVariables(JSONObject variables) {
+        return variables == null ? null : (JSONObject) copyTemporaryValue(variables);
+    }
+
+    private static Object copyTemporaryValue(Object value) {
+        if (value instanceof Geometry) {
+            return ((Geometry) value).copy();
+        }
+        if (value instanceof Date) {
+            return ((Date) value).clone();
+        }
+        if (value instanceof JSONObject) {
+            JSONObject result = new JSONObject();
+            for (Map.Entry<String, Object> entry : ((JSONObject) value).entrySet()) {
+                result.put(entry.getKey(), copyTemporaryValue(entry.getValue()));
+            }
+            return result;
+        }
+        if (value instanceof Map) {
+            Map<Object, Object> result = new LinkedHashMap<>();
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
+                result.put(entry.getKey(), copyTemporaryValue(entry.getValue()));
+            }
+            return result;
+        }
+        if (value instanceof List) {
+            List<Object> result = value instanceof JSONArray ? new JSONArray() : new ArrayList<>();
+            for (Object element : (List<?>) value) {
+                result.add(copyTemporaryValue(element));
+            }
+            return result;
+        }
+        if (value instanceof Set) {
+            Set<Object> result = new LinkedHashSet<>();
+            for (Object element : (Set<?>) value) {
+                result.add(copyTemporaryValue(element));
+            }
+            return result;
+        }
+        if (value != null && value.getClass().isArray()) {
+            int length = Array.getLength(value);
+            Object result = Array.newInstance(value.getClass().getComponentType(), length);
+            for (int i = 0; i < length; i++) {
+                Array.set(result, i, copyTemporaryValue(Array.get(value, i)));
+            }
+            return result;
+        }
+        return value;
     }
 
     /**
