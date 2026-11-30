@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MVT 固定注记验收</title>
+<link rel="stylesheet" href="/mapbox/mapbox-gl.css">
+<style>
+  *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#193044;background:#f4f6f8}
+  header{padding:12px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#fff;border-bottom:1px solid #cdd8df}
+  select,button{font:inherit;padding:5px 10px}h1{font-size:18px;margin:0}#map{height:calc(100vh - 190px);min-height:320px}
+  footer{height:115px;padding:10px 18px;overflow:auto;background:#fff}#status{white-space:pre-wrap;margin:0;font:13px/1.45 monospace}
+  .mapboxgl-ctrl-attrib{font-size:10px}.note{color:#506776}label{display:flex;gap:5px;align-items:center}
+</style>
+<header>
+  <h1>MVT 固定注记验收</h1>
+  <label>几何模式 <select id="mode"><option>LABEL_POINT</option><option>BOUNDARY</option><option>ORIGINAL</option></select></label>
+  <label>级别 <select id="zoom"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+  <label><input type="checkbox" id="grid" checked>显示瓦片边界</label>
+  <button id="center">回到四瓦片交点</button>
+  <span class="note">标准 symbol · 正常碰撞避让 · 按业务 ID 检查锚点</span>
+</header>
+<div id="map"></div>
+<footer><pre id="status">等待加载真实 PBF…</pre></footer>
+<script src="/mapbox/mapbox-gl.js"></script>
+<script>
+  (async function () {
+    const config = await (await fetch('/config.json')).json();
+    const errors = [];
+    const mode = document.getElementById('mode');
+    const zoom = document.getElementById('zoom');
+    const status = document.getElementById('status');
+    const makeStyle = () => ({version:8,
+      glyphs:location.origin+'/glyphs/{fontstack}/{range}.pbf',
+      sources:{features:{type:'vector',tiles:[location.origin+'/tiles/'+mode.value+'/{z}/{x}/{y}.pbf'],
+        minzoom:config.minzoom,maxzoom:config.maxzoom,promoteId:config.idField}},
+      layers:[{id:'background',type:'background',paint:{'background-color':'#f5f8fa'}},
+        {id:'areas',type:'fill',source:'features','source-layer':config.layer,
+          filter:['==','$type','Polygon'],paint:{'fill-color':'#6eafe0','fill-opacity':0.2}},
+        {id:'edges',type:'line',source:'features','source-layer':config.layer,
+          filter:['in','$type','LineString','Polygon'],paint:{'line-color':'#3577a7','line-width':2}},
+        {id:'anchors',type:'circle',source:'features','source-layer':config.layer,
+          filter:['==','$type','Point'],paint:{'circle-radius':4,'circle-color':'#d34c43','circle-stroke-width':1,'circle-stroke-color':'white'}},
+        {id:'labels',type:'symbol',source:'features','source-layer':config.layer,
+          filter:['==','$type','Point'],layout:{'symbol-placement':'point',
+            'text-field':['get',config.nameField],'text-font':['Microsoft YaHei Regular'],'text-size':18,
+            'text-anchor':'bottom','text-offset':[0,-0.4],'text-allow-overlap':false,'text-ignore-placement':false,
+            'symbol-avoid-edges':false},
+          paint:{'text-color':'#132e42','text-halo-color':'white','text-halo-width':2}}]});
+    const map = new mapboxgl.Map({container:'map',style:makeStyle(),center:[0,0],zoom:Number(zoom.value),
+      minZoom:2,maxZoom:5,renderWorldCopies:false,attributionControl:false,preserveDrawingBuffer:true});
+    map.showTileBoundaries = true;
+    map.addControl(new mapboxgl.NavigationControl(),'top-right');
+    function report() {
+      if (!map.isStyleLoaded()) return;
+      const source = map.querySourceFeatures('features',{sourceLayer:config.layer});
+      const rendered = map.queryRenderedFeatures({layers:['labels']});
+      const anchors = {};
+      for (const feature of source) {
+        if (feature.geometry.type !== 'Point') continue;
+        const id = String(feature.properties[config.idField]);
+        const coordinate = feature.geometry.coordinates.map(value=>Number(value.toFixed(6)));
+        if (!anchors[id]) anchors[id] = {name:feature.properties[config.nameField],coordinates:[]};
+        if (!anchors[id].coordinates.some(value=>JSON.stringify(value)===JSON.stringify(coordinate))) anchors[id].coordinates.push(coordinate);
+      }
+      const summary = {mode:mode.value,zoom:Number(map.getZoom().toFixed(2)),sourceCopies:source.length,
+        renderedLabelHits:rendered.length,anchors,errors:[...errors]};
+      window.mvtAcceptance = summary;
+      status.textContent = JSON.stringify(summary,null,2);
+    }
+    map.on('idle',report);
+    map.on('error',event=>{errors.push(String(event.error && event.error.message || event.error));report();});
+    mode.onchange=()=>{errors.length=0;map.setStyle(makeStyle());};
+    zoom.onchange=()=>map.jumpTo({zoom:Number(zoom.value)});
+    document.getElementById('grid').onchange=event=>{map.showTileBoundaries=event.target.checked;};
+    document.getElementById('center').onclick=()=>map.jumpTo({center:[0,0],zoom:Number(zoom.value)});
+    window.mvtAcceptanceMap=map;
+  })().catch(error=>{document.getElementById('status').textContent=String(error);});
+</script>
+</html>
