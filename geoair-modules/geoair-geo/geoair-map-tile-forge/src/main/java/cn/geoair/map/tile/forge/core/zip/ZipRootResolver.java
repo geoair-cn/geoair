@@ -2,6 +2,7 @@ package cn.geoair.map.tile.forge.core.zip;
 
 import cn.geoair.map.tile.forge.core.enums.GirMapTileType;
 import cn.geoair.map.tile.forge.core.model.GirLayerConfigContext;
+import cn.geoair.map.tile.forge.core.pbf.PbfTilePaths;
 import cn.geoair.map.tile.forge.core.zip.model.RootPathInfo;
 import java.io.IOException;
 import java.util.Locale;
@@ -33,7 +34,15 @@ public final class ZipRootResolver {
             else if (named && !prefix.isEmpty() && prefix.startsWith(directory)
                     && (best[1] == null || directory.length() > parent(best[1]).length())) best[1] = name;
             if (name.startsWith(prefix)) {
-                if (type == GirMapTileType.TILE_3D || type == GirMapTileType.S3M) {
+                if (type == GirMapTileType.PBF_TILES) {
+                    String pbfRoot = PbfTilePaths.rootOf(name);
+                    // PBF目录前缀就是选定根，不能降到备份目录再把其中的数字路径当成当前数据。
+                    if (pbfRoot != null && (prefix.isEmpty() || pbfRoot.equals(prefix))) {
+                        consider(best, ambiguous, 2, pbfRoot, true);
+                        // 已指定的根下直接存在数字三级路径时，更深目录不再影响根选择。
+                        if (pbfRoot.equals(prefix)) return false;
+                    }
+                } else if (type == GirMapTileType.TILE_3D || type == GirMapTileType.S3M) {
                     String suffix = type == GirMapTileType.S3M ? ".scp" : ".json";
                     if (name.toLowerCase(Locale.ROOT).endsWith(suffix)) consider(best, ambiguous, 2, name, false);
                 } else {

@@ -13,14 +13,20 @@
     <version>J8-dev-SNAPSHOT</version>
     <name>geoair-map-tile-forge</name>
 
-    <description>静态栅格瓦片相关的解决方案</description>
+    <description>瓦片归档索引、按需读取及已有PBF矢量瓦片支持</description>
 
     <url>https://gitee.com/geoair/map-tile-forge</url>
+
+    <organization>
+        <name>GeoAir</name>
+        <url>https://xmt.geoair.cn/</url>
+    </organization>
 
     <licenses>
         <license>
             <name>The Apache Software License, Version 2.0</name>
             <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
         </license>
     </licenses>
 
@@ -45,6 +51,12 @@
         <dependency>
             <groupId>cn.geoair.devkit</groupId>
             <artifactId>geoair-base</artifactId>
+            <version>${geoair.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.geoair.devkit</groupId>
+            <artifactId>geoair-mvt-tools</artifactId>
             <version>${geoair.version}</version>
         </dependency>
 

@@ -39,10 +39,11 @@ import java.util.zip.ZipOutputStream;
 import java.util.stream.Stream;
 import static org.junit.Assert.*;
 
-/** 从应用迁移，使用原生适配器验证全部15种 ZIP 组合，S3 仅模拟有范围的读取。 */
+/** 从应用迁移，使用原生适配器验证全部17种 ZIP 组合，S3 仅模拟有范围的读取。 */
 @RunWith(Parameterized.class)
 public class ZipOnDemandFormatsTest {
     private static final byte[] TILE = {(byte) 137, 80, 78, 71, 1, 2, 3, 4};
+    private static final byte[] PBF_TILE = {26, 5, 10, 1, 97, 120, 2};
     @Rule public TemporaryFolder folder = new TemporaryFolder();
     private final GirStorageType storage;
     private final GirMapTileType type;
@@ -78,7 +79,7 @@ public class ZipOnDemandFormatsTest {
         }
         GirLayerConfigContext context = new GirLayerConfigContext().setDataId("fixture_" + type)
                 .setStorageType(storage).setMapTileType(type).setObjectKey(source.toString())
-                .setFormat(type == GirMapTileType.MVT_TILES ? "pbf" : type == GirMapTileType.TERRAIN_3D ? "terrain" : "png");
+                .setFormat(type == GirMapTileType.MVT_TILES || type == GirMapTileType.PBF_TILES ? "pbf" : type == GirMapTileType.TERRAIN_3D ? "terrain" : "png");
         if (storage == GirStorageType.S3_ZIP) {
             simulateS3(Files.readAllBytes(source));
             context.setObjectKey("source/data.zip");
@@ -113,7 +114,7 @@ public class ZipOnDemandFormatsTest {
                 : type == GirMapTileType.MVT_TILES ? support.getTileData(context, "4/2/3.pbf", "", "")
                 : support.getTileData(context, "4", "2", "3");
         assertTrue(type.name(), response.isExists());
-        assertArrayEquals(TILE, response.getBytes());
+        assertArrayEquals(type == GirMapTileType.PBF_TILES ? PBF_TILE : TILE, response.getBytes());
         if (type == GirMapTileType.XYZ) assertTrue(support.getTileData(context, "0", "0", "0").isExists());
     }
 
@@ -144,6 +145,7 @@ public class ZipOnDemandFormatsTest {
         switch (type) {
             case XYZ: files.put(base + "0/0/0.png", TILE); files.put(base + "4/2/3.png", TILE); break;
             case MVT_TILES: files.put(base + "style.json", new byte[]{123, 125}); files.put(base + "4/2/3.pbf", TILE); break;
+            case PBF_TILES: files.put(base + "4/2/3.pbf", PBF_TILE); break;
             case TILE_3D: files.put(base + "tileset.json", new byte[]{123, 125}); files.put(base + "parts/model.b3dm", TILE); break;
             case S3M: files.put(base + "root.scp", new byte[]{123, 125}); files.put(base + "parts/model.s3mb", TILE); break;
             case TERRAIN_3D: files.put(base + "layer.json", new byte[]{123, 125}); files.put(base + "4/2/3.terrain", TILE); break;
