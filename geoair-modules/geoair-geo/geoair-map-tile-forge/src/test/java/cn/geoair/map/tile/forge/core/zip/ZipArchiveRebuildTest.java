@@ -81,7 +81,6 @@ public class ZipArchiveRebuildTest {
         }
     }
 
-    @SuppressWarnings("deprecation")
     @Test public void rebuildingAndFailureLeaveLegacySourceTableAndColumnUntouched() throws Exception {
         LocalZip3DTileStorageSupport support = support();support.preCacheCentralDir(context, Collections.emptyList());
         try (SQLiteLayerPerFileDao index = new SQLiteLayerPerFileDao(context.getDataId());
@@ -95,8 +94,7 @@ public class ZipArchiveRebuildTest {
             for (String action : new String[]{"INSERT", "UPDATE", "DELETE"})
                 sql.execute("CREATE TRIGGER keep_legacy_source_" + action.toLowerCase() + " BEFORE " + action
                         + " ON archive_source BEGIN SELECT RAISE(ABORT,'legacy source table is read only'); END");
-            index.setArchiveVersion("ignored"); assertNull(index.getArchiveVersion());
-            assertEquals("Old/model.glb", index.findReadyByFileName("unrelated-marker", "model.glb").getName());
+            assertEquals("Old/model.glb", index.findReadyByFileName("model.glb").getName());
             support.preCacheCentralDir(context, Collections.emptyList());
             writeArchive("New/", "new", false);support.rebuildCentralDir(context, Collections.emptyList());
             assertEquals("New/model.glb", index.findReadyByFileName("model.glb").getName());

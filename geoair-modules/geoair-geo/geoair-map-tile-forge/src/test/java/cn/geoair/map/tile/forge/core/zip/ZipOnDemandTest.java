@@ -253,7 +253,6 @@ public class ZipOnDemandTest {
             @Override public LayerPerFileDao getLayerPerFileDao(GirLayerConfigContext current) {
                 return new SQLiteLayerPerFileDao(current.getDataId()) {
                     @Override public boolean cacheEnableIs(GirLayerConfigContext ignored) {throw new AssertionError("请求线程不能恢复整份索引");}
-                    @Override public String getArchiveVersion() {throw new AssertionError("请求线程不能读取已移除的源标识");}
                 };
             }
         };

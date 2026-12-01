@@ -15,25 +15,11 @@ import java.util.function.Consumer;
  */
 public interface LayerPerFileDao extends Closeable {
 
-    /** 兼容旧调用方；当前索引不再保存源标识，新调用链不使用此方法。 */
-    @Deprecated
-    default String getArchiveVersion() throws SQLException { return null; }
-
-    /** 兼容旧调用方的空操作，不再写入索引源标识。 */
-    @Deprecated
-    default void setArchiveVersion(String version) throws SQLException { }
-
     /**
      * 只查询已经完成的当前索引。内置实现同时检查完成状态，不创建或恢复索引文件。
      * 旧自定义DAO未实现此入口时返回null，由调用方从ZIP读取。
      */
     default TileCentralDirectoryModel findReadyByFileName(String fileName) throws SQLException { return null; }
-
-    /** 兼容旧方法签名，源标识参数已弃用，只查询当前索引。 */
-    @Deprecated
-    default TileCentralDirectoryModel findReadyByFileName(String ignoredSource, String fileName) throws SQLException {
-        return findReadyByFileName(fileName);
-    }
 
     void init() throws SQLException;
 

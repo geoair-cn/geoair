@@ -9,8 +9,8 @@
   "testExecutable": "G:/Program Files/Java/jdk1.8.0_472/bin/java.exe",
   "runtimeVerifiedBy": "Windows进程路径与实际Surefire调用栈",
   "suiteCount": 48,
-  "tests": 289,
-  "passed": 288,
+  "tests": 288,
+  "passed": 287,
   "failures": 0,
   "errors": 0,
   "skipped": 1,
@@ -18,7 +18,7 @@
     "indexedTiles": 3647210,
     "samples": 49,
     "indexBytes": 596140032,
-    "elapsedMillis": 83471,
+    "elapsedMillis": 81190,
     "sourceSha256VerifiedAfterTests": "c27296e09c6f3e63e7458a057976990424dc67c4dcb21fcb0bb060405b7f81e8"
   },
   "suites": [
@@ -289,7 +289,7 @@
     {
       "name": "cn.geoair.map.tile.forge.core.zip.ZipArchivePostgreSqlTest",
       "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
-      "tests": 5,
+      "tests": 4,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -410,10 +410,10 @@
   "cleanup": {
     "postgresStopped": true,
     "postgresPort": 10840,
-    "junitDirectoriesChecked": 138,
+    "junitDirectoriesChecked": 69,
     "junitDirectoriesRemaining": 0,
     "runtimeDirectoryRemoved": true,
-    "runtimeDirectory": ".codex/pbf-j8-remove-source"
+    "runtimeDirectory": ".codex/pbf-j8-remove-compat"
   },
   "implementationCommits": [
     {
@@ -429,7 +429,12 @@
       "scope": "原始PBF包接入"
     }
   ],
-  "revisionBaseCommit": "d72d4279",
+  "revisionBaseCommit": "da20062d",
   "indexReadiness": "CACHED only; no persistent source marker; explicit rebuild after source/config changes",
-  "buildDuration": "02:23 min"
+  "buildDuration": "02:17 min",
+  "removedReviewApis": [
+    "getArchiveVersion()",
+    "setArchiveVersion(String)",
+    "findReadyByFileName(String,String)"
+  ]
 }

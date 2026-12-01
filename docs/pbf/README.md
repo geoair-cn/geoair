@@ -59,7 +59,7 @@ S3 ZIP使用 `GirStorageType.S3_ZIP`，`objectKey`传现有S3适配约定的对�
 - `PbfTileReader`默认单片上限为32MiB，也可通过带 `MvtReadLimits` 的构造方法调整。压缩声明、展开声明及已提取缓存正文均在实际读取前检查；ZIP实际展开同时受声明长度限制。
 - `rebuildIndex(context)`覆盖同一数据的当前索引，清理相关根目录、条目及正文缓存，不维护索引历史或对外索引版本。
 - 当前索引仅依据现有完成状态使用，不创建或依赖 `source_version` 列、`archive_source` 表。替换ZIP、调整根目录等配置后，调用方主动执行重建；普通预缓存遇到已完成索引会跳过。
-- 历史缓存中已有的源标识列或表保留但不读写。旧源标识方法仅保留弃用兼容入口，新索引查询使用 `findReadyByFileName(fileName)`。
+- 历史缓存中已有的源标识列、表和值保留但不读写。评审阶段新增的源标识读写接口和双参数查询已直接删除，就绪查询使用 `findReadyByFileName(fileName)`。
 - 自定义DAO可实现新的单参数就绪查询；未实现时沿用默认空结果，由读取器从ZIP读取，现有实现无需增加抽象方法。
 - 原有存储适配也可通过 `TileStorageSupportAdapter` 获取PBF支持，或者调用 `ZipDirectoryGetter.rebuildCentralDir(context)`；已有非强制预缓存行为保持兼容。
 

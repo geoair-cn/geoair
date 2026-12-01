@@ -103,20 +103,6 @@ public class ZipArchivePostgreSqlTest {
         }
     }
 
-    @SuppressWarnings("deprecation")
-    @Test public void deprecatedMarkerMethodsAreNoOpsAndTheOldLookupBridgesToTheReadyStatus() throws Exception {
-        try (PostgreSQLLayerPerFileDao index = new PostgreSQLLayerPerFileDao(executor, "compatibility")) {
-            index.doPreCacheStart(); index.insert(entry("compat/model.glb", 5L));
-            index.setArchiveVersion("ignored-before-ready");
-            assertNull(index.getArchiveVersion()); assertNull(index.findReadyByFileName("ignored", "model.glb"));
-            index.doPreCacheEnd(); index.setArchiveVersion("another-ignored-value");
-            assertEquals("compat/model.glb", index.findReadyByFileName("unrelated-source", "model.glb").getName());
-            assertEquals("compat/model.glb", index.findReadyByFileName(null, "model.glb").getName());
-            assertNull(index.getArchiveVersion()); assertNoSourceMarkerSchema();
-        }
-    }
-
-    @SuppressWarnings("deprecation")
     @Test public void legacySourceVersionColumnIsRetainedAndNeverUpdatedByBuildOrFailure() throws Exception {
         try (PostgreSQLLayerPerFileDao initial = new PostgreSQLLayerPerFileDao(executor, "old_marker")) {
             initial.doPreCacheStart(); initial.insert(entry("old/model.glb", 6L)); initial.doPreCacheEnd();
@@ -129,7 +115,6 @@ public class ZipArchivePostgreSqlTest {
         }
         try (PostgreSQLLayerPerFileDao index = new PostgreSQLLayerPerFileDao(executor, "old_marker")) {
             assertEquals("old/model.glb", index.findReadyByFileName("model.glb").getName());
-            index.setArchiveVersion("must-be-ignored"); assertNull(index.getArchiveVersion());
             index.doPreCacheStart(); index.insert(entry("rebuilt/model.glb", 7L)); index.doPreCacheEnd();
             assertEquals("rebuilt/model.glb", index.findReadyByFileName("model.glb").getName());
             index.doPreCacheFailed(); assertNull(index.findReadyByFileName("model.glb"));
