@@ -68,6 +68,7 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
                     "compression_method BIGINT NOT NULL, " +
                     "compressed_size BIGINT NOT NULL, " +
                     "uncompressed_size BIGINT NOT NULL, " +
+                    "crc32 BIGINT, " +
                     "name TEXT, " +
                     "entry_size INTEGER NOT NULL, " +
                     "directory_is BOOLEAN NOT NULL, " +
@@ -94,7 +95,12 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
             try (Statement stmt = connection.createStatement()) {
                 stmt.execute(createTableSql);
                 stmt.execute(createStatusTableSql);
-                stmt.execute("CREATE TABLE IF NOT EXISTS archive_source (layer_name TEXT PRIMARY KEY, source_version TEXT NOT NULL)");
+                // 仅升级可重建的索引缓存；旧条目允许CRC为空，读取器仍可从局部头恢复。
+                boolean hasCrc = false;
+                try (ResultSet columns = stmt.executeQuery("PRAGMA table_info(" + TABLE_NAME + ")")) {
+                    while (columns.next()) hasCrc |= "crc32".equalsIgnoreCase(columns.getString("name"));
+                }
+                if (!hasCrc) stmt.execute("ALTER TABLE " + TABLE_NAME + " ADD COLUMN crc32 BIGINT");
                 // 初始化当前图层的缓存状态（如果不存在）
                 initCacheStatus(connection);
             }
@@ -113,44 +119,17 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
         return DriverManager.getConnection(url);
     }
 
-    /** 查询路径不建库、不切换日志模式，也不从缓存提供者恢复整份索引。 */
+    /** 只读查询当前已完整写入的索引，不建库、不恢复备份、不依赖源标识表。 */
     @Override
-    public String getArchiveVersion() throws SQLException {
-        if (!Files.isRegularFile(new File(getDbFilePath()).toPath())) return null;
-        String url = "jdbc:sqlite:" + new File(getDbFilePath()).toURI() + "?mode=ro&busy_timeout=1000";
-        try (Connection connection = DriverManager.getConnection(url)) {
-            try (PreparedStatement table = connection.prepareStatement("SELECT 1 FROM sqlite_master WHERE type='table' AND name='archive_source'");
-                 ResultSet rows = table.executeQuery()) { if (!rows.next()) return null; }
-            try (PreparedStatement query = connection.prepareStatement("SELECT source_version FROM archive_source WHERE layer_name=?")) {
-            query.setString(1, layerName);
-            try (ResultSet rows = query.executeQuery()) { return rows.next() ? rows.getString(1) : null; }
-            }
-        }
-    }
-
-    @Override
-    public TileCentralDirectoryModel findReadyByFileName(String version, String fileName) throws SQLException {
+    public TileCentralDirectoryModel findReadyByFileName(String fileName) throws SQLException {
         if (!Files.isRegularFile(new File(getDbFilePath()).toPath())) return null;
         String url = "jdbc:sqlite:" + new File(getDbFilePath()).toURI() + "?mode=ro&busy_timeout=1000";
         String sql = "SELECT t.* FROM tile_central_directory t "
-                + "JOIN archive_source a ON a.layer_name=? AND a.source_version=? "
-                + "JOIN cache_status s ON s.layer_name=a.layer_name AND s.cache_status=? "
+                + "JOIN cache_status s ON s.layer_name=? AND s.cache_status=? "
                 + "WHERE t.file_name=? LIMIT 1";
         try (Connection connection = DriverManager.getConnection(url); PreparedStatement query = connection.prepareStatement(sql)) {
-            query.setString(1, layerName); query.setString(2, version);
-            query.setString(3, CacheStatus.CACHED.name()); query.setString(4, fileName);
+            query.setString(1, layerName); query.setString(2, CacheStatus.CACHED.name()); query.setString(3, fileName);
             try (ResultSet rows = query.executeQuery()) { return rows.next() ? mapResultSetToEntry(rows) : null; }
-        }
-    }
-
-    @Override
-    public void setArchiveVersion(String version) throws SQLException {
-        init();
-        try (Connection connection = getConnection();
-             PreparedStatement update = connection.prepareStatement("INSERT OR REPLACE INTO archive_source(layer_name,source_version) VALUES(?,?)")) {
-            update.setString(1, layerName);
-            update.setString(2, version);
-            update.executeUpdate();
         }
     }
 
@@ -271,8 +250,8 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
         init();
         String sql = String.format(
                 "INSERT INTO %s (local_header_offset, data_offset, compression_method, compressed_size, " +
-                "uncompressed_size, name, entry_size, directory_is, xyz_path, x, y, z, file_name) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", TABLE_NAME
+                "uncompressed_size, name, entry_size, directory_is, xyz_path, x, y, z, file_name, crc32) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", TABLE_NAME
         );
         Connection connection = getConnection();
         connection.setAutoCommit(false);
@@ -293,8 +272,8 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
         init();
         String sql = String.format(
                 "INSERT INTO %s (local_header_offset, data_offset, compression_method, compressed_size, " +
-                "uncompressed_size, name, entry_size, directory_is, xyz_path, x, y, z, file_name) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", TABLE_NAME
+                "uncompressed_size, name, entry_size, directory_is, xyz_path, x, y, z, file_name, crc32) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", TABLE_NAME
         );
         Connection connection = getConnection();
         connection.setAutoCommit(false);
@@ -497,12 +476,22 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
     @Override
     public void doPreCacheStart() {
         try {
-            // 重试时清理未完成的派生目录，防止重复追加。
             init();
-            try (Connection connection = getConnection(); Statement statement = connection.createStatement()) {
-                statement.executeUpdate("DELETE FROM " + TABLE_NAME);
+            // 已导出的备份也须失效，否则本地文件移走后可能恢复旧索引。
+            getCacheProvider().evict("sqlLiteCache_" + layerName);
+            try (Connection connection = getConnection()) {
+                connection.setAutoCommit(false);
+                try (PreparedStatement status = connection.prepareStatement("UPDATE cache_status SET cache_status=?,cache_size=0,cache_time=NULL,last_update=CURRENT_TIMESTAMP WHERE layer_name=?");
+                     Statement entries = connection.createStatement()) {
+                    // 就绪状态和旧行在同一事务中退出，读取不能看到半份当前索引。
+                    status.setString(1, CacheStatus.CACHING.name()); status.setString(2, layerName); status.executeUpdate();
+                    entries.executeUpdate("DELETE FROM " + TABLE_NAME);
+                    connection.commit();
+                } catch (SQLException | RuntimeException e) {
+                    connection.rollback();
+                    throw e;
+                }
             }
-            updateCacheStatus(CacheStatus.CACHING);
             log.info("图层{}缓存开始 ", layerName);
         } catch (Exception e) {
             log.error("图层{}缓存失败", layerName, e);
@@ -518,7 +507,10 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
 
     @Override
     public void doPreCacheFailed() {
-        try { updateCacheStatus(CacheStatus.CACHE_FAILED); }
+        try {
+            updateCacheStatus(CacheStatus.CACHE_FAILED);
+            getCacheProvider().evict("sqlLiteCache_" + layerName);
+        }
         catch (SQLException e) { throw new IllegalStateException("无法保存归档失败状态", e); }
     }
 
@@ -550,6 +542,7 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
         stmt.setString(11, entry.getY());
         stmt.setString(12, entry.getZ());
         stmt.setString(13, entry.getFileName());
+        stmt.setObject(14, entry.getCrc32());
     }
 
     private TileCentralDirectoryModel mapResultSetToEntry(ResultSet rs) throws SQLException {
@@ -569,6 +562,14 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
         entry.setY(rs.getString("y"));
         entry.setZ(rs.getString("z"));
         entry.setFileName(rs.getString("file_name"));
+        // 只读路径也兼容尚未重建的旧索引，不因缺CRC列而修改或拒绝旧缓存。
+        ResultSetMetaData columns = rs.getMetaData();
+        for (int i = 1; i <= columns.getColumnCount(); i++) {
+            if ("crc32".equalsIgnoreCase(columns.getColumnName(i)) && rs.getObject(i) != null) {
+                entry.setCrc32(rs.getLong(i));
+                break;
+            }
+        }
         return entry;
     }
 

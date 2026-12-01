@@ -1,0 +1,4889 @@
+{
+  "sourceFileName": "mapboxTiles_4292.zip",
+  "sourceFileBytes": 3643255390,
+  "sourceSha256": "c27296e09c6f3e63e7458a057976990424dc67c4dcb21fcb0bb060405b7f81e8",
+  "rootPath": "mapboxTiles/",
+  "entryCount": 3764178,
+  "validTileCount": 3647210,
+  "tilesPerZoom": {
+    "0": 1,
+    "1": 1,
+    "2": 2,
+    "3": 4,
+    "4": 4,
+    "5": 7,
+    "6": 17,
+    "7": 49,
+    "8": 155,
+    "9": 546,
+    "10": 2044,
+    "11": 7889,
+    "12": 30917,
+    "13": 122355,
+    "14": 486654,
+    "15": 143559,
+    "16": 571699,
+    "17": 2281307
+  },
+  "samples": [
+    {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "entryName": "mapboxTiles/0/0/0.pbf",
+      "localHeaderOffset": 216,
+      "compressionMethod": 8,
+      "compressedBytes": 56606,
+      "zipEntryBytes": 195935,
+      "zipEntryCrc32": 3254763896,
+      "zipEntrySha256": "3760fa8d997b90cbb269d8fb8db83e25f5f85313f3717e3f05e6c6cbbf00fd83",
+      "internalGzip": false,
+      "pbfBytes": 195935,
+      "pbfCrc32": 3254763896,
+      "pbfSha256": "3760fa8d997b90cbb269d8fb8db83e25f5f85313f3717e3f05e6c6cbbf00fd83",
+      "layers": [
+        {
+          "name": "HYDPG_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "Kind": "String",
+            "DispClass": "String",
+            "Name": "String",
+            "Area": "Number",
+            "ID": "Number",
+            "LabelClss": "Number",
+            "Shape_Leng": "Number",
+            "ORIG_FID": "Number",
+            "Type": "Number",
+            "Name1": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "HYDPG_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "KIND": "String",
+            "DISPCLASS": "String",
+            "NAME": "String",
+            "AREA": "Number",
+            "ID": "Number",
+            "LABELCLSS": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "POI7",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI8",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI9",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "TELEPHONE": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "RAILWAY",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 4,
+          "fields": {
+            "KIND": "String",
+            "NAME": "String",
+            "DISPCLASS": "String",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "ADMINCODE": "String",
+            "name1": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "ROAD",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 5006,
+          "fields": {
+            "ID": "String",
+            "Kind": "String",
+            "FuncClass": "String",
+            "name": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "TAIYUANS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 12,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 23,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "eminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "hebukX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "shawanX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tachengX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tiuoliX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "wusuX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "yuminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 1,
+      "x": 1,
+      "y": 0,
+      "entryName": "mapboxTiles/1/1/0.pbf",
+      "localHeaderOffset": 57047,
+      "compressionMethod": 8,
+      "compressedBytes": 96890,
+      "zipEntryBytes": 346882,
+      "zipEntryCrc32": 4158889476,
+      "zipEntrySha256": "6fce2a2ee72acb6e4f936c85f6945efa484b254dc035f5205e49cde1ad355000",
+      "internalGzip": false,
+      "pbfBytes": 346882,
+      "pbfCrc32": 4158889476,
+      "pbfSha256": "6fce2a2ee72acb6e4f936c85f6945efa484b254dc035f5205e49cde1ad355000",
+      "layers": [
+        {
+          "name": "HYDPG_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "Kind": "String",
+            "DispClass": "String",
+            "Name": "String",
+            "Area": "Number",
+            "ID": "Number",
+            "LabelClss": "Number",
+            "Shape_Leng": "Number",
+            "ORIG_FID": "Number",
+            "Type": "Number",
+            "Name1": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "HYDPG_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 4,
+          "fields": {
+            "KIND": "String",
+            "DISPCLASS": "String",
+            "AREA": "Number",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "NAME": "String"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "POI7",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI8",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI9",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "TELEPHONE": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "RAILWAY",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 4,
+          "fields": {
+            "KIND": "String",
+            "NAME": "String",
+            "DISPCLASS": "String",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "ADMINCODE": "String",
+            "name1": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "ROAD",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 9090,
+          "fields": {
+            "ID": "String",
+            "Kind": "String",
+            "FuncClass": "String",
+            "name": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "TAIYUANS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 12,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 23,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "eminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "hebukX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "shawanX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tachengX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tiuoliX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "wusuX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "yuminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 2,
+      "x": 2,
+      "y": 1,
+      "entryName": "mapboxTiles/2/2/1.pbf",
+      "localHeaderOffset": 154162,
+      "compressionMethod": 8,
+      "compressedBytes": 161317,
+      "zipEntryBytes": 595233,
+      "zipEntryCrc32": 172441729,
+      "zipEntrySha256": "ec0da38d837560b0b53947fe101e057a0fd7cf192ba973d0068e6c880e54ab7e",
+      "internalGzip": false,
+      "pbfBytes": 595233,
+      "pbfCrc32": 172441729,
+      "pbfSha256": "ec0da38d837560b0b53947fe101e057a0fd7cf192ba973d0068e6c880e54ab7e",
+      "layers": [
+        {
+          "name": "HYDPG_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "Kind": "String",
+            "DispClass": "String",
+            "Name": "String",
+            "Area": "Number",
+            "ID": "Number",
+            "LabelClss": "Number",
+            "Shape_Leng": "Number",
+            "ORIG_FID": "Number",
+            "Type": "Number",
+            "Name1": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "HYDPG_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 15,
+          "fields": {
+            "KIND": "String",
+            "DISPCLASS": "String",
+            "AREA": "Number",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "NAME": "String"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "POI7",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI8",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI9",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "TELEPHONE": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "RAILWAY",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 4,
+          "fields": {
+            "KIND": "String",
+            "NAME": "String",
+            "DISPCLASS": "String",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "ADMINCODE": "String",
+            "name1": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "ROAD",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 15761,
+          "fields": {
+            "ID": "String",
+            "Kind": "String",
+            "FuncClass": "String",
+            "name": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "TAIYUANS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 12,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 23,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "eminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "hebukX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "shawanX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tachengX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tiuoliX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "wusuX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "yuminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 2,
+      "x": 3,
+      "y": 1,
+      "entryName": "mapboxTiles/2/3/1.pbf",
+      "localHeaderOffset": 315632,
+      "compressionMethod": 8,
+      "compressedBytes": 1371,
+      "zipEntryBytes": 2006,
+      "zipEntryCrc32": 4013443845,
+      "zipEntrySha256": "3c000ea068e88763d5267d03450bece0c5174ed378c1f50e9b8839513f7fc55a",
+      "internalGzip": false,
+      "pbfBytes": 2006,
+      "pbfCrc32": 4013443845,
+      "pbfSha256": "3c000ea068e88763d5267d03450bece0c5174ed378c1f50e9b8839513f7fc55a",
+      "layers": [
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 7,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 3,
+      "x": 5,
+      "y": 2,
+      "entryName": "mapboxTiles/3/5/2.pbf",
+      "localHeaderOffset": 317228,
+      "compressionMethod": 8,
+      "compressedBytes": 263447,
+      "zipEntryBytes": 991824,
+      "zipEntryCrc32": 1079956522,
+      "zipEntrySha256": "9b785c7d44dff282252d616b59bc0815747f069791b578b002be26a49ec0558f",
+      "internalGzip": false,
+      "pbfBytes": 991824,
+      "pbfCrc32": 1079956522,
+      "pbfSha256": "9b785c7d44dff282252d616b59bc0815747f069791b578b002be26a49ec0558f",
+      "layers": [
+        {
+          "name": "FUNCPG",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "NAME": "String",
+            "KIND": "String",
+            "ID": "Number",
+            "DISPCLASS": "String",
+            "AREA": "Number",
+            "LABELCLSS": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "HYDPG_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "Kind": "String",
+            "DispClass": "String",
+            "Name": "String",
+            "Area": "Number",
+            "ID": "Number",
+            "LabelClss": "Number",
+            "Shape_Leng": "Number",
+            "ORIG_FID": "Number",
+            "Type": "Number",
+            "Name1": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "HYDPG_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 38,
+          "fields": {
+            "KIND": "String",
+            "DISPCLASS": "String",
+            "AREA": "Number",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "NAME": "String"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "POI7",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI8",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI9",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "TELEPHONE": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "RAILWAY",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 5,
+          "fields": {
+            "KIND": "String",
+            "NAME": "String",
+            "DISPCLASS": "String",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "ADMINCODE": "String",
+            "name1": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "ROAD",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 26247,
+          "fields": {
+            "ID": "String",
+            "Kind": "String",
+            "FuncClass": "String",
+            "name": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "TAIYUANS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "VEGPG",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "Number",
+            "KIND": "String",
+            "LABELCLSS": "Number",
+            "AREA": "Number",
+            "DISPCLASS": "String",
+            "TYPE": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 12,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 18,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "eminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "hebukX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "shawanX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tachengX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tiuoliX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "wusuX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "yuminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 3,
+      "x": 6,
+      "y": 3,
+      "entryName": "mapboxTiles/3/6/3.pbf",
+      "localHeaderOffset": 585670,
+      "compressionMethod": 8,
+      "compressedBytes": 812,
+      "zipEntryBytes": 1013,
+      "zipEntryCrc32": 4210128992,
+      "zipEntrySha256": "13eba04c2bcb5fcbbf012a751b1c7c28484a5c4556865f4e60810f05a5c60c08",
+      "internalGzip": false,
+      "pbfBytes": 1013,
+      "pbfCrc32": 4210128992,
+      "pbfSha256": "13eba04c2bcb5fcbbf012a751b1c7c28484a5c4556865f4e60810f05a5c60c08",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 3,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 3,
+      "x": 6,
+      "y": 2,
+      "entryName": "mapboxTiles/3/6/2.pbf",
+      "localHeaderOffset": 584269,
+      "compressionMethod": 8,
+      "compressedBytes": 1322,
+      "zipEntryBytes": 1915,
+      "zipEntryCrc32": 507439434,
+      "zipEntrySha256": "ff51ae2c521e1031f2e4c4cbe577aaaec9e5d1f4b82d7c274536072dd603c996",
+      "internalGzip": false,
+      "pbfBytes": 1915,
+      "pbfCrc32": 507439434,
+      "pbfSha256": "ff51ae2c521e1031f2e4c4cbe577aaaec9e5d1f4b82d7c274536072dd603c996",
+      "layers": [
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 5,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 4,
+      "x": 11,
+      "y": 5,
+      "entryName": "mapboxTiles/4/11/5.pbf",
+      "localHeaderOffset": 586708,
+      "compressionMethod": 8,
+      "compressedBytes": 419807,
+      "zipEntryBytes": 1597173,
+      "zipEntryCrc32": 2676546096,
+      "zipEntrySha256": "380b2cadd74a3e80c60c4ac7b678aedab447a8c757f4b0cde20a16a0c2c03859",
+      "internalGzip": false,
+      "pbfBytes": 1597173,
+      "pbfCrc32": 2676546096,
+      "pbfSha256": "380b2cadd74a3e80c60c4ac7b678aedab447a8c757f4b0cde20a16a0c2c03859",
+      "layers": [
+        {
+          "name": "FUNCPG",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "NAME": "String",
+            "KIND": "String",
+            "ID": "Number",
+            "DISPCLASS": "String",
+            "AREA": "Number",
+            "LABELCLSS": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "HYDPG_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "Kind": "String",
+            "DispClass": "String",
+            "Name": "String",
+            "Area": "Number",
+            "ID": "Number",
+            "LabelClss": "Number",
+            "Shape_Leng": "Number",
+            "ORIG_FID": "Number",
+            "Type": "Number",
+            "Name1": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "HYDPG_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 66,
+          "fields": {
+            "KIND": "String",
+            "DISPCLASS": "String",
+            "AREA": "Number",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "NAME": "String"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "POI7",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI8",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI9",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "TELEPHONE": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "RAILWAY",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 5,
+          "fields": {
+            "KIND": "String",
+            "NAME": "String",
+            "DISPCLASS": "String",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "ADMINCODE": "String",
+            "name1": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "ROAD",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 42126,
+          "fields": {
+            "ID": "String",
+            "Kind": "String",
+            "FuncClass": "String",
+            "name": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "TAIYUANS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "VEGPG",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 7,
+          "fields": {
+            "ID": "Number",
+            "KIND": "String",
+            "LABELCLSS": "Number",
+            "AREA": "Number",
+            "DISPCLASS": "String",
+            "TYPE": "Number",
+            "NAME": "String",
+            "Name1": "String"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 12,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 18,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIAODIANQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "eminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "hebukX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "shawanX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tachengX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "tiuoliX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "wusuX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "yuminX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 4,
+      "x": 12,
+      "y": 6,
+      "entryName": "mapboxTiles/4/12/6.pbf",
+      "localHeaderOffset": 1013290,
+      "compressionMethod": 8,
+      "compressedBytes": 953,
+      "zipEntryBytes": 1201,
+      "zipEntryCrc32": 3472819527,
+      "zipEntrySha256": "4adb2bae8e281588dca2bcf978480bd1f9afd541fc407d10b7b81ae8eceed524",
+      "internalGzip": false,
+      "pbfBytes": 1201,
+      "pbfCrc32": 3472819527,
+      "pbfSha256": "4adb2bae8e281588dca2bcf978480bd1f9afd541fc407d10b7b81ae8eceed524",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 3,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 4,
+      "x": 12,
+      "y": 5,
+      "entryName": "mapboxTiles/4/12/5.pbf",
+      "localHeaderOffset": 1011507,
+      "compressionMethod": 8,
+      "compressedBytes": 1703,
+      "zipEntryBytes": 2392,
+      "zipEntryCrc32": 3856361452,
+      "zipEntrySha256": "eaad4a77abab47c31b36ae872421b764c809527659a1aff92248e7e9f9fc9352",
+      "internalGzip": false,
+      "pbfBytes": 2392,
+      "pbfCrc32": 3856361452,
+      "pbfSha256": "eaad4a77abab47c31b36ae872421b764c809527659a1aff92248e7e9f9fc9352",
+      "layers": [
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 5,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 5,
+      "x": 22,
+      "y": 11,
+      "entryName": "mapboxTiles/5/22/11.pbf",
+      "localHeaderOffset": 1014470,
+      "compressionMethod": 8,
+      "compressedBytes": 716,
+      "zipEntryBytes": 894,
+      "zipEntryCrc32": 349701506,
+      "zipEntrySha256": "310ccac9e1df54d5d36439607e8a45375bcad6fe494ada3bc33eeee05622ea53",
+      "internalGzip": false,
+      "pbfBytes": 894,
+      "pbfCrc32": 349701506,
+      "pbfSha256": "310ccac9e1df54d5d36439607e8a45375bcad6fe494ada3bc33eeee05622ea53",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 5,
+      "x": 24,
+      "y": 12,
+      "entryName": "mapboxTiles/5/24/12.pbf",
+      "localHeaderOffset": 1671799,
+      "compressionMethod": 8,
+      "compressedBytes": 1071,
+      "zipEntryBytes": 1369,
+      "zipEntryCrc32": 2227348058,
+      "zipEntrySha256": "69ca4a8b91b3879b36645e72a182faf2cb648402898ffb80bc2ef111a936fc5f",
+      "internalGzip": false,
+      "pbfBytes": 1369,
+      "pbfCrc32": 2227348058,
+      "pbfSha256": "69ca4a8b91b3879b36645e72a182faf2cb648402898ffb80bc2ef111a936fc5f",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 5,
+      "x": 24,
+      "y": 11,
+      "entryName": "mapboxTiles/5/24/11.pbf",
+      "localHeaderOffset": 1669464,
+      "compressionMethod": 8,
+      "compressedBytes": 2254,
+      "zipEntryBytes": 3084,
+      "zipEntryCrc32": 767809254,
+      "zipEntrySha256": "4a80faa767b5ac992fc0aadad3ee95177453320dac6ed3d0bfa455db3214d3c1",
+      "internalGzip": false,
+      "pbfBytes": 3084,
+      "pbfCrc32": 767809254,
+      "pbfSha256": "4a80faa767b5ac992fc0aadad3ee95177453320dac6ed3d0bfa455db3214d3c1",
+      "layers": [
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 5,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 6,
+      "x": 45,
+      "y": 23,
+      "entryName": "mapboxTiles/6/45/23.pbf",
+      "localHeaderOffset": 1673098,
+      "compressionMethod": 8,
+      "compressedBytes": 831,
+      "zipEntryBytes": 1023,
+      "zipEntryCrc32": 1049861942,
+      "zipEntrySha256": "ff2a56f153e8de1ce07a081466bf58889c62c7552056cdb0164e5b57e6101b93",
+      "internalGzip": false,
+      "pbfBytes": 1023,
+      "pbfCrc32": 1049861942,
+      "pbfSha256": "ff2a56f153e8de1ce07a081466bf58889c62c7552056cdb0164e5b57e6101b93",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 6,
+      "x": 49,
+      "y": 23,
+      "entryName": "mapboxTiles/6/49/23.pbf",
+      "localHeaderOffset": 2729662,
+      "compressionMethod": 8,
+      "compressedBytes": 393,
+      "zipEntryBytes": 431,
+      "zipEntryCrc32": 4136821680,
+      "zipEntrySha256": "5bad4d9d0903206f1907e3b782d7715d2c8baafc86c9c65e29e260070bd04e30",
+      "internalGzip": false,
+      "pbfBytes": 431,
+      "pbfCrc32": 4136821680,
+      "pbfSha256": "5bad4d9d0903206f1907e3b782d7715d2c8baafc86c9c65e29e260070bd04e30",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 6,
+      "x": 48,
+      "y": 23,
+      "entryName": "mapboxTiles/6/48/23.pbf",
+      "localHeaderOffset": 2725059,
+      "compressionMethod": 8,
+      "compressedBytes": 2468,
+      "zipEntryBytes": 3207,
+      "zipEntryCrc32": 2275871490,
+      "zipEntrySha256": "92da8c68fea0f8af7bfea430b993009269798089adef42f4fc970fb444623ca2",
+      "internalGzip": false,
+      "pbfBytes": 3207,
+      "pbfCrc32": 2275871490,
+      "pbfSha256": "92da8c68fea0f8af7bfea430b993009269798089adef42f4fc970fb444623ca2",
+      "layers": [
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 5,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 7,
+      "x": 90,
+      "y": 48,
+      "entryName": "mapboxTiles/7/90/48.pbf",
+      "localHeaderOffset": 2730283,
+      "compressionMethod": 8,
+      "compressedBytes": 2755,
+      "zipEntryBytes": 3786,
+      "zipEntryCrc32": 2494140135,
+      "zipEntrySha256": "0866d1f1f5b1b93aab3414a89254e410cc457248682205c5f37d9889ca91c4dd",
+      "internalGzip": false,
+      "pbfBytes": 3786,
+      "pbfCrc32": 2494140135,
+      "pbfSha256": "0866d1f1f5b1b93aab3414a89254e410cc457248682205c5f37d9889ca91c4dd",
+      "layers": [
+        {
+          "name": "XIANGLS_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 3,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 7,
+      "x": 98,
+      "y": 47,
+      "entryName": "mapboxTiles/7/98/47.pbf",
+      "localHeaderOffset": 4028925,
+      "compressionMethod": 8,
+      "compressedBytes": 415,
+      "zipEntryBytes": 452,
+      "zipEntryCrc32": 1947742989,
+      "zipEntrySha256": "a37e4ab2c429663ec06c2729cc02cda5c925223d3de5cb7cb2f78c372514a6a0",
+      "internalGzip": false,
+      "pbfBytes": 452,
+      "pbfCrc32": 1947742989,
+      "pbfSha256": "a37e4ab2c429663ec06c2729cc02cda5c925223d3de5cb7cb2f78c372514a6a0",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 7,
+      "x": 95,
+      "y": 44,
+      "entryName": "mapboxTiles/7/95/44.pbf",
+      "localHeaderOffset": 4008223,
+      "compressionMethod": 8,
+      "compressedBytes": 1632,
+      "zipEntryBytes": 2066,
+      "zipEntryCrc32": 2264823972,
+      "zipEntrySha256": "3c32b0a5fc8dba76772faee790fff4520374b27f4ca81c2f763f3a8d09e92cf1",
+      "internalGzip": false,
+      "pbfBytes": 2066,
+      "pbfCrc32": 2264823972,
+      "pbfSha256": "3c32b0a5fc8dba76772faee790fff4520374b27f4ca81c2f763f3a8d09e92cf1",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 8,
+      "x": 180,
+      "y": 96,
+      "entryName": "mapboxTiles/8/180/96.pbf",
+      "localHeaderOffset": 4029569,
+      "compressionMethod": 8,
+      "compressedBytes": 609,
+      "zipEntryBytes": 697,
+      "zipEntryCrc32": 3399653574,
+      "zipEntrySha256": "99ea0343f3da586ef44c9c2b927cca9b4b5a375c87b891a060644d5f17e80d75",
+      "internalGzip": false,
+      "pbfBytes": 697,
+      "pbfCrc32": 3399653574,
+      "pbfSha256": "99ea0343f3da586ef44c9c2b927cca9b4b5a375c87b891a060644d5f17e80d75",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 8,
+      "x": 196,
+      "y": 95,
+      "entryName": "mapboxTiles/8/196/95.pbf",
+      "localHeaderOffset": 5713937,
+      "compressionMethod": 8,
+      "compressedBytes": 382,
+      "zipEntryBytes": 421,
+      "zipEntryCrc32": 976937473,
+      "zipEntrySha256": "c42f36ce66673e9a4d96263229ec36d2e561e76c8757e8185259c3dc613fdc1a",
+      "internalGzip": false,
+      "pbfBytes": 421,
+      "pbfCrc32": 976937473,
+      "pbfSha256": "c42f36ce66673e9a4d96263229ec36d2e561e76c8757e8185259c3dc613fdc1a",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 8,
+      "x": 187,
+      "y": 90,
+      "entryName": "mapboxTiles/8/187/90.pbf",
+      "localHeaderOffset": 4221443,
+      "compressionMethod": 8,
+      "compressedBytes": 358321,
+      "zipEntryBytes": 1120655,
+      "zipEntryCrc32": 2829315301,
+      "zipEntrySha256": "18104a3e977a51436c14df3c2940928cd801ce2f3562b8534c9d55b3900ab622",
+      "internalGzip": false,
+      "pbfBytes": 1120655,
+      "pbfCrc32": 2829315301,
+      "pbfSha256": "18104a3e977a51436c14df3c2940928cd801ce2f3562b8534c9d55b3900ab622",
+      "layers": [
+        {
+          "name": "FUNCPG",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 105,
+          "fields": {
+            "NAME": "String",
+            "KIND": "String",
+            "ID": "Number",
+            "DISPCLASS": "String",
+            "AREA": "Number",
+            "LABELCLSS": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "HYDPG_D",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 3,
+          "fields": {
+            "Kind": "String",
+            "DispClass": "String",
+            "Name": "String",
+            "Area": "Number",
+            "ID": "Number",
+            "LabelClss": "Number",
+            "Shape_Leng": "Number",
+            "ORIG_FID": "Number",
+            "Type": "Number",
+            "Name1": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "HYDPG_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 84,
+          "fields": {
+            "KIND": "String",
+            "DISPCLASS": "String",
+            "AREA": "Number",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "NAME": "String"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "POI8",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "POI9",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "KIND": "String",
+            "NAME": "String",
+            "LANGUAGE": "String",
+            "AD_CODE": "String",
+            "ADDR": "String",
+            "SPELL": "String",
+            "TELEPHONE": "String",
+            "POI_FLAG": "String",
+            "CH_TYPE": "String",
+            "DSPLAYFLD": "String",
+            "FSCALE": "Number",
+            "SRC_NAME": "String",
+            "DATASOURCE": "Number",
+            "POINT_X": "Number",
+            "POINT_Y": "Number",
+            "Name2": "String",
+            "kind1": "Number",
+            "DisplayFId": "String"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        },
+        {
+          "name": "RAILWAY",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "KIND": "String",
+            "NAME": "String",
+            "DISPCLASS": "String",
+            "ID": "Number",
+            "LABELCLSS": "Number",
+            "ADMINCODE": "String",
+            "name1": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "ROAD",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 29621,
+          "fields": {
+            "ID": "String",
+            "Kind": "String",
+            "FuncClass": "String",
+            "name": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "VEGPG",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 11,
+          "fields": {
+            "ID": "Number",
+            "KIND": "String",
+            "LABELCLSS": "Number",
+            "AREA": "Number",
+            "DISPCLASS": "String",
+            "TYPE": "Number",
+            "NAME": "String",
+            "Name1": "String"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 4,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "tachengX",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Shape_Leng": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "Name_1": "String",
+            "Name_12": "String",
+            "Shape_Le_1": "Number",
+            "ORIG_FID": "Number"
+          },
+          "geometryTypes": [
+            "Point"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 9,
+      "x": 360,
+      "y": 194,
+      "entryName": "mapboxTiles/9/360/194.pbf",
+      "localHeaderOffset": 5714549,
+      "compressionMethod": 8,
+      "compressedBytes": 451,
+      "zipEntryBytes": 499,
+      "zipEntryCrc32": 2524950449,
+      "zipEntrySha256": "afc17d67ebdbbbb78daf79f4fb1db9dc3fff53c9bd91365ad9292059f05a72a8",
+      "internalGzip": false,
+      "pbfBytes": 499,
+      "pbfCrc32": 2524950449,
+      "pbfSha256": "afc17d67ebdbbbb78daf79f4fb1db9dc3fff53c9bd91365ad9292059f05a72a8",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 9,
+      "x": 393,
+      "y": 188,
+      "entryName": "mapboxTiles/9/393/188.pbf",
+      "localHeaderOffset": 7769923,
+      "compressionMethod": 8,
+      "compressedBytes": 295,
+      "zipEntryBytes": 333,
+      "zipEntryCrc32": 576782926,
+      "zipEntrySha256": "e2b342bc6b6d288a5de48472f30e1b975e0bae749821ec0452f4957f066e4189",
+      "internalGzip": false,
+      "pbfBytes": 333,
+      "pbfCrc32": 576782926,
+      "pbfSha256": "e2b342bc6b6d288a5de48472f30e1b975e0bae749821ec0452f4957f066e4189",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 9,
+      "x": 366,
+      "y": 202,
+      "entryName": "mapboxTiles/9/366/202.pbf",
+      "localHeaderOffset": 5755029,
+      "compressionMethod": 8,
+      "compressedBytes": 683,
+      "zipEntryBytes": 777,
+      "zipEntryCrc32": 2147748924,
+      "zipEntrySha256": "9d43e9c3bbc321f25750350543265fbe0a1559d69a9aeba89d1d378b5bea7f08",
+      "internalGzip": false,
+      "pbfBytes": 777,
+      "pbfCrc32": 2147748924,
+      "pbfSha256": "9d43e9c3bbc321f25750350543265fbe0a1559d69a9aeba89d1d378b5bea7f08",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 2,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 10,
+      "x": 721,
+      "y": 388,
+      "entryName": "mapboxTiles/10/721/388.pbf",
+      "localHeaderOffset": 7770451,
+      "compressionMethod": 8,
+      "compressedBytes": 259,
+      "zipEntryBytes": 308,
+      "zipEntryCrc32": 2802461429,
+      "zipEntrySha256": "b77216b93b31216796a8efaeca22ce368af2e11de99625cbe843133c407d92e6",
+      "internalGzip": false,
+      "pbfBytes": 308,
+      "pbfCrc32": 2802461429,
+      "pbfSha256": "b77216b93b31216796a8efaeca22ce368af2e11de99625cbe843133c407d92e6",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 10,
+      "x": 786,
+      "y": 377,
+      "entryName": "mapboxTiles/10/786/377.pbf",
+      "localHeaderOffset": 10663838,
+      "compressionMethod": 8,
+      "compressedBytes": 280,
+      "zipEntryBytes": 318,
+      "zipEntryCrc32": 4047176353,
+      "zipEntrySha256": "c9f17b212cbf0370aa20d220e165bbd251b332ead220c1d1ef9bd5f4a52f388f",
+      "internalGzip": false,
+      "pbfBytes": 318,
+      "pbfCrc32": 4047176353,
+      "pbfSha256": "c9f17b212cbf0370aa20d220e165bbd251b332ead220c1d1ef9bd5f4a52f388f",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 10,
+      "x": 767,
+      "y": 391,
+      "entryName": "mapboxTiles/10/767/391.pbf",
+      "localHeaderOffset": 10501988,
+      "compressionMethod": 8,
+      "compressedBytes": 265,
+      "zipEntryBytes": 307,
+      "zipEntryCrc32": 1140690926,
+      "zipEntrySha256": "565f0f4f006710d1afe0f8fdfe1b1761fe38c908be2d2a420ec00fbe9672c438",
+      "internalGzip": false,
+      "pbfBytes": 307,
+      "pbfCrc32": 1140690926,
+      "pbfSha256": "565f0f4f006710d1afe0f8fdfe1b1761fe38c908be2d2a420ec00fbe9672c438",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 11,
+      "x": 1442,
+      "y": 779,
+      "entryName": "mapboxTiles/11/1442/779.pbf",
+      "localHeaderOffset": 10664353,
+      "compressionMethod": 8,
+      "compressedBytes": 401,
+      "zipEntryBytes": 447,
+      "zipEntryCrc32": 2401106915,
+      "zipEntrySha256": "400e7ee488890430e8d851e0fe35358d54c3600445631d8d7132396023595ffc",
+      "internalGzip": false,
+      "pbfBytes": 447,
+      "pbfCrc32": 2401106915,
+      "pbfSha256": "400e7ee488890430e8d851e0fe35358d54c3600445631d8d7132396023595ffc",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 11,
+      "x": 1572,
+      "y": 754,
+      "entryName": "mapboxTiles/11/1572/754.pbf",
+      "localHeaderOffset": 16053074,
+      "compressionMethod": 8,
+      "compressedBytes": 282,
+      "zipEntryBytes": 320,
+      "zipEntryCrc32": 753523356,
+      "zipEntrySha256": "e2596e3f29be8914062f972a102728c0d16bb5e9a2ba1e63c6909ea6d029b08c",
+      "internalGzip": false,
+      "pbfBytes": 320,
+      "pbfCrc32": 753523356,
+      "pbfSha256": "e2596e3f29be8914062f972a102728c0d16bb5e9a2ba1e63c6909ea6d029b08c",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 11,
+      "x": 1538,
+      "y": 746,
+      "entryName": "mapboxTiles/11/1538/746.pbf",
+      "localHeaderOffset": 15585690,
+      "compressionMethod": 8,
+      "compressedBytes": 252,
+      "zipEntryBytes": 290,
+      "zipEntryCrc32": 2096300990,
+      "zipEntrySha256": "78e5e4fca952094cb9ce66b0de96504a31f823f71ee65e46e93f76f21108bcc3",
+      "internalGzip": false,
+      "pbfBytes": 290,
+      "pbfCrc32": 2096300990,
+      "pbfSha256": "78e5e4fca952094cb9ce66b0de96504a31f823f71ee65e46e93f76f21108bcc3",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 12,
+      "x": 2884,
+      "y": 1559,
+      "entryName": "mapboxTiles/12/2884/1559.pbf",
+      "localHeaderOffset": 16053592,
+      "compressionMethod": 8,
+      "compressedBytes": 322,
+      "zipEntryBytes": 368,
+      "zipEntryCrc32": 2391057141,
+      "zipEntrySha256": "44e9d65dbc562a3d7486958bbf059a053521cbe9683d191ff6b8d31af4fe711c",
+      "internalGzip": false,
+      "pbfBytes": 368,
+      "pbfCrc32": 2391057141,
+      "pbfSha256": "44e9d65dbc562a3d7486958bbf059a053521cbe9683d191ff6b8d31af4fe711c",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 12,
+      "x": 3144,
+      "y": 1509,
+      "entryName": "mapboxTiles/12/3144/1509.pbf",
+      "localHeaderOffset": 30354051,
+      "compressionMethod": 8,
+      "compressedBytes": 272,
+      "zipEntryBytes": 311,
+      "zipEntryCrc32": 2047647590,
+      "zipEntrySha256": "28831b738b05ff90d3de58eb0b607968b3d3fe7910cd20d0596e1c9dbfe59fff",
+      "internalGzip": false,
+      "pbfBytes": 311,
+      "pbfCrc32": 2047647590,
+      "pbfSha256": "28831b738b05ff90d3de58eb0b607968b3d3fe7910cd20d0596e1c9dbfe59fff",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 12,
+      "x": 2988,
+      "y": 1532,
+      "entryName": "mapboxTiles/12/2988/1532.pbf",
+      "localHeaderOffset": 19537225,
+      "compressionMethod": 8,
+      "compressedBytes": 249,
+      "zipEntryBytes": 284,
+      "zipEntryCrc32": 2719918274,
+      "zipEntrySha256": "e5febaf43c9cf735664ebd4583d75b7b61c7c31ba60bd781e494a0200f5585eb",
+      "internalGzip": false,
+      "pbfBytes": 284,
+      "pbfCrc32": 2719918274,
+      "pbfSha256": "e5febaf43c9cf735664ebd4583d75b7b61c7c31ba60bd781e494a0200f5585eb",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 13,
+      "x": 5768,
+      "y": 3119,
+      "entryName": "mapboxTiles/13/5768/3119.pbf",
+      "localHeaderOffset": 30354560,
+      "compressionMethod": 8,
+      "compressedBytes": 304,
+      "zipEntryBytes": 351,
+      "zipEntryCrc32": 2792032309,
+      "zipEntrySha256": "551393b494a6bcd457033703ff975bd9efa3b1264584cfa0766b919bb307cb4a",
+      "internalGzip": false,
+      "pbfBytes": 351,
+      "pbfCrc32": 2792032309,
+      "pbfSha256": "551393b494a6bcd457033703ff975bd9efa3b1264584cfa0766b919bb307cb4a",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 13,
+      "x": 6289,
+      "y": 3018,
+      "entryName": "mapboxTiles/13/6289/3018.pbf",
+      "localHeaderOffset": 78453948,
+      "compressionMethod": 8,
+      "compressedBytes": 271,
+      "zipEntryBytes": 310,
+      "zipEntryCrc32": 1699322234,
+      "zipEntrySha256": "79ebcf8c8d6871e213d6447fb6165de5aa534477def199931f4cb4a37c8cc48d",
+      "internalGzip": false,
+      "pbfBytes": 310,
+      "pbfCrc32": 1699322234,
+      "pbfSha256": "79ebcf8c8d6871e213d6447fb6165de5aa534477def199931f4cb4a37c8cc48d",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 13,
+      "x": 5916,
+      "y": 3061,
+      "entryName": "mapboxTiles/13/5916/3061.pbf",
+      "localHeaderOffset": 37424017,
+      "compressionMethod": 8,
+      "compressedBytes": 249,
+      "zipEntryBytes": 284,
+      "zipEntryCrc32": 2719918274,
+      "zipEntrySha256": "e5febaf43c9cf735664ebd4583d75b7b61c7c31ba60bd781e494a0200f5585eb",
+      "internalGzip": false,
+      "pbfBytes": 284,
+      "pbfCrc32": 2719918274,
+      "pbfSha256": "e5febaf43c9cf735664ebd4583d75b7b61c7c31ba60bd781e494a0200f5585eb",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 14,
+      "x": 11536,
+      "y": 6239,
+      "entryName": "mapboxTiles/14/11536/6239.pbf",
+      "localHeaderOffset": 78454457,
+      "compressionMethod": 8,
+      "compressedBytes": 291,
+      "zipEntryBytes": 339,
+      "zipEntryCrc32": 3872744031,
+      "zipEntrySha256": "6c0369485b544e2bf9d234cba58e74e9f5dcc69bf795e81f89be3953331df1f8",
+      "internalGzip": false,
+      "pbfBytes": 339,
+      "pbfCrc32": 3872744031,
+      "pbfSha256": "6c0369485b544e2bf9d234cba58e74e9f5dcc69bf795e81f89be3953331df1f8",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 14,
+      "x": 12578,
+      "y": 6037,
+      "entryName": "mapboxTiles/14/12578/6037.pbf",
+      "localHeaderOffset": 259395967,
+      "compressionMethod": 8,
+      "compressedBytes": 267,
+      "zipEntryBytes": 306,
+      "zipEntryCrc32": 456298772,
+      "zipEntrySha256": "3f114b25b66bfe25d6b432507acf5db182f315ff0b05a9995b8f3e40fc65ad99",
+      "internalGzip": false,
+      "pbfBytes": 306,
+      "pbfCrc32": 456298772,
+      "pbfSha256": "3f114b25b66bfe25d6b432507acf5db182f315ff0b05a9995b8f3e40fc65ad99",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 14,
+      "x": 11940,
+      "y": 6369,
+      "entryName": "mapboxTiles/14/11940/6369.pbf",
+      "localHeaderOffset": 126948860,
+      "compressionMethod": 8,
+      "compressedBytes": 245,
+      "zipEntryBytes": 281,
+      "zipEntryCrc32": 369233636,
+      "zipEntrySha256": "8f1a286621c965a9442cb8ed9629e4712b7fb63f7442c5731f081d407ab8601b",
+      "internalGzip": false,
+      "pbfBytes": 281,
+      "pbfCrc32": 369233636,
+      "pbfSha256": "8f1a286621c965a9442cb8ed9629e4712b7fb63f7442c5731f081d407ab8601b",
+      "layers": [
+        {
+          "name": "XIANGLS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID_1": "Number",
+            "UserID": "Number",
+            "OBJECTID": "Number",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name": "String",
+            "ProName": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 15,
+      "x": 23870,
+      "y": 11702,
+      "entryName": "mapboxTiles/15/23870/11702.pbf",
+      "localHeaderOffset": 259396473,
+      "compressionMethod": 8,
+      "compressedBytes": 448,
+      "zipEntryBytes": 674,
+      "zipEntryCrc32": 666917606,
+      "zipEntrySha256": "ac2603bab82fde03f2d04d78d23c05b1597cb9b36f809795a58b83775c49aa83",
+      "internalGzip": false,
+      "pbfBytes": 674,
+      "pbfCrc32": 666917606,
+      "pbfSha256": "ac2603bab82fde03f2d04d78d23c05b1597cb9b36f809795a58b83775c49aa83",
+      "layers": [
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 15,
+      "x": 24333,
+      "y": 11744,
+      "entryName": "mapboxTiles/15/24333/11744.pbf",
+      "localHeaderOffset": 344416415,
+      "compressionMethod": 8,
+      "compressedBytes": 517,
+      "zipEntryBytes": 759,
+      "zipEntryCrc32": 637112693,
+      "zipEntrySha256": "1365afc6a2a16c428f1294aeb81b1c73d593d1251d556e0de949f7007ae8e119",
+      "internalGzip": false,
+      "pbfBytes": 759,
+      "pbfCrc32": 637112693,
+      "pbfSha256": "1365afc6a2a16c428f1294aeb81b1c73d593d1251d556e0de949f7007ae8e119",
+      "layers": [
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XZ_X",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "Id": "Number",
+            "Shape_Leng": "Number"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 15,
+      "x": 24184,
+      "y": 11723,
+      "entryName": "mapboxTiles/15/24184/11723.pbf",
+      "localHeaderOffset": 323726414,
+      "compressionMethod": 8,
+      "compressedBytes": 452,
+      "zipEntryBytes": 687,
+      "zipEntryCrc32": 1731101422,
+      "zipEntrySha256": "1ecd5f5f1a5bd16d5b0beabd77332847138681b967d271a81346a72c83ee18b7",
+      "internalGzip": false,
+      "pbfBytes": 687,
+      "pbfCrc32": 1731101422,
+      "pbfSha256": "1ecd5f5f1a5bd16d5b0beabd77332847138681b967d271a81346a72c83ee18b7",
+      "layers": [
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 16,
+      "x": 47740,
+      "y": 23405,
+      "entryName": "mapboxTiles/16/47740/23405.pbf",
+      "localHeaderOffset": 344417172,
+      "compressionMethod": 8,
+      "compressedBytes": 446,
+      "zipEntryBytes": 666,
+      "zipEntryCrc32": 4192276841,
+      "zipEntrySha256": "c086ed57e5b0c674fd8dba670f641a84216870bc91dfc118249c52158422c946",
+      "internalGzip": false,
+      "pbfBytes": 666,
+      "pbfCrc32": 4192276841,
+      "pbfSha256": "c086ed57e5b0c674fd8dba670f641a84216870bc91dfc118249c52158422c946",
+      "layers": [
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 16,
+      "x": 48666,
+      "y": 23489,
+      "entryName": "mapboxTiles/16/48666/23489.pbf",
+      "localHeaderOffset": 653273961,
+      "compressionMethod": 8,
+      "compressedBytes": 259,
+      "zipEntryBytes": 299,
+      "zipEntryCrc32": 2360699464,
+      "zipEntrySha256": "129a601ae8d3182081e00d7650276f067a93c629bac1c6ac08a59c35d0b82e5b",
+      "internalGzip": false,
+      "pbfBytes": 299,
+      "pbfCrc32": 2360699464,
+      "pbfSha256": "129a601ae8d3182081e00d7650276f067a93c629bac1c6ac08a59c35d0b82e5b",
+      "layers": [
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 16,
+      "x": 48297,
+      "y": 23210,
+      "entryName": "mapboxTiles/16/48297/23210.pbf",
+      "localHeaderOffset": 539394374,
+      "compressionMethod": 8,
+      "compressedBytes": 585,
+      "zipEntryBytes": 832,
+      "zipEntryCrc32": 2105047840,
+      "zipEntrySha256": "3a6f7f459b122125ed34df38df15e00cb42f0cb25fb41c7953251d805a6461b5",
+      "internalGzip": false,
+      "pbfBytes": 832,
+      "pbfCrc32": 2105047840,
+      "pbfSha256": "3a6f7f459b122125ed34df38df15e00cb42f0cb25fb41c7953251d805a6461b5",
+      "layers": [
+        {
+          "name": "ROAD",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "ID": "String",
+            "Kind": "String",
+            "FuncClass": "String"
+          },
+          "geometryTypes": [
+            "LineString"
+          ]
+        },
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 17,
+      "x": 95481,
+      "y": 46810,
+      "entryName": "mapboxTiles/17/95481/46810.pbf",
+      "localHeaderOffset": 2075577805,
+      "compressionMethod": 8,
+      "compressedBytes": 440,
+      "zipEntryBytes": 658,
+      "zipEntryCrc32": 4257615772,
+      "zipEntrySha256": "f7f354d333f2a35c77d314dbaed22e3c0c89e6f7a7c0862e2bb23c4c94dc59ff",
+      "internalGzip": false,
+      "pbfBytes": 658,
+      "pbfCrc32": 4257615772,
+      "pbfSha256": "f7f354d333f2a35c77d314dbaed22e3c0c89e6f7a7c0862e2bb23c4c94dc59ff",
+      "layers": [
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 17,
+      "x": 97333,
+      "y": 46646,
+      "entryName": "mapboxTiles/17/97333/46646.pbf",
+      "localHeaderOffset": 3267271780,
+      "compressionMethod": 8,
+      "compressedBytes": 253,
+      "zipEntryBytes": 294,
+      "zipEntryCrc32": 1105909678,
+      "zipEntrySha256": "6a5035a5126866216401a2655a151fec36f06a44336a275ce96ab6e1bbe18c67",
+      "internalGzip": false,
+      "pbfBytes": 294,
+      "pbfCrc32": 1105909678,
+      "pbfSha256": "6a5035a5126866216401a2655a151fec36f06a44336a275ce96ab6e1bbe18c67",
+      "layers": [
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    },
+    {
+      "z": 17,
+      "x": 96523,
+      "y": 46574,
+      "entryName": "mapboxTiles/17/96523/46574.pbf",
+      "localHeaderOffset": 2758249030,
+      "compressionMethod": 8,
+      "compressedBytes": 411,
+      "zipEntryBytes": 642,
+      "zipEntryCrc32": 2679859270,
+      "zipEntrySha256": "10ebb1b95fb24269427aed1f41c71ee007cc6a00e4240d583ef4608437b22cb3",
+      "internalGzip": false,
+      "pbfBytes": 642,
+      "pbfCrc32": 2679859270,
+      "pbfSha256": "10ebb1b95fb24269427aed1f41c71ee007cc6a00e4240d583ef4608437b22cb3",
+      "layers": [
+        {
+          "name": "TAIYUANS_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Name": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "ColorID": "Number",
+            "Shape_Le_1": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        },
+        {
+          "name": "XIANGLQ_M",
+          "version": 2,
+          "extent": 4096,
+          "featureCount": 1,
+          "fields": {
+            "OBJECTID": "Number",
+            "AdminCode": "String",
+            "Kind": "String",
+            "Name": "String",
+            "PY": "String",
+            "Seq_Nm": "String",
+            "Language": "String",
+            "NameFlag": "String",
+            "CityAdCode": "String",
+            "ProAdCode": "String",
+            "Name_12": "String",
+            "Name_12_13": "String",
+            "Shape_Leng": "Number",
+            "Shape_Area": "Number"
+          },
+          "geometryTypes": [
+            "Polygon"
+          ]
+        }
+      ]
+    }
+  ]
+}

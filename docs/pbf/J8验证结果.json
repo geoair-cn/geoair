@@ -1,0 +1,440 @@
+{
+  "date": "2026-12-01",
+  "branch": "feature/J8-dev",
+  "baseCommit": "b897270c",
+  "build": "SUCCESS",
+  "reactorModules": 17,
+  "compilerJvm": "JDK21",
+  "compilerRelease": 8,
+  "testExecutable": "G:/Program Files/Java/jdk1.8.0_472/bin/java.exe",
+  "runtimeVerifiedBy": "Windows进程路径与实际Surefire调用栈",
+  "suiteCount": 48,
+  "tests": 288,
+  "passed": 287,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 1,
+  "archive": {
+    "indexedTiles": 3647210,
+    "samples": 49,
+    "indexBytes": 596140032,
+    "elapsedMillis": 81190,
+    "sourceSha256VerifiedAfterTests": "c27296e09c6f3e63e7458a057976990424dc67c4dcb21fcb0bb060405b7f81e8"
+  },
+  "suites": [
+    {
+      "name": "cn.geoair.comp.dynamic.ds.readwrite.test.BuilderTest",
+      "module": "geoair-modules/geoair-dynamic-ds",
+      "tests": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.comp.dynamic.ds.readwrite.test.SQLParserUtilTest",
+      "module": "geoair-modules/geoair-dynamic-ds",
+      "tests": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.comp.dynamic.ds.readwrite.test.WithStatementTest",
+      "module": "geoair-modules/geoair-dynamic-ds",
+      "tests": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.comp.dynamic.ds.readwrite.TestRdDataSource",
+      "module": "geoair-modules/geoair-dynamic-ds",
+      "tests": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.comp.dynamic.ds.readwrite.TestRdDataSourceBinary",
+      "module": "geoair-modules/geoair-dynamic-ds",
+      "tests": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.dm.DmAdaptationTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.mybatis.DynamicSqlEngineTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.mybatis.OgnlUtilTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.mybatis.RegexUtilTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.mybatis.TokenParserTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.query.dialect.DdlCopySqlTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.query.dialect.SpatialSqlEscapingTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.query.dialect.sqlite.SqliteDialectIntegrationTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.query.dialect.sqlserver.SqlServerDialectSupportTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.query.mapping.AdvBeanMapCompatibilityTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.adv.spring.AdvExecutorFactoryTest",
+      "module": "geoair-modules/geoair-geo/geoair-adv-query",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.tools.array.GirGeom2ArrayUtilsTest",
+      "module": "geoair-modules/geoair-geo/geoair-geo-tools",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.tools.convert.GirFormatUtilsTest",
+      "module": "geoair-modules/geoair-geo/geoair-geo-tools",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.tools.GirGeoToolsTest",
+      "module": "geoair-modules/geoair-geo/geoair-geo-tools",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.tools.grid.bing.BingMapQuadKeyUtilsTest",
+      "module": "geoair-modules/geoair-geo/geoair-geo-tools",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.tools.grid.dto.TileRangeTest",
+      "module": "geoair-modules/geoair-geo/geoair-geo-tools",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.tools.measure.GirGeoMeasureUtilsTest",
+      "module": "geoair-modules/geoair-geo/geoair-geo-tools",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.tools.simple.GirImageUtilPublicCodecTest",
+      "module": "geoair-modules/geoair-geo/geoair-geo-tools",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.tools.simple.response.TileResponseByInputStreamTest",
+      "module": "geoair-modules/geoair-geo/geoair-geo-tools",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.servlet.MvtTilesServletTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ArchiveFileProviderTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ArchiveIndexTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.DeclaredDecompressionLimitTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.PbfRealArchiveAcceptanceTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.PbfS3HttpIntegrationTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.PbfTileReaderTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.S3FileCacheProviderTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.S3RangeBoundsTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ZipArchivePostgreSqlTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ZipArchiveRebuildTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ZipDirectoryPipelineTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ZipDirectoryScanTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ZipExternalArchiveTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ZipIntegrityTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ZipLargeOffsetTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ZipOnDemandFormatsTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.tile.forge.core.zip.ZipOnDemandTest",
+      "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.mvt.tools.decode.MvtMetadataBoundaryTest",
+      "module": "geoair-modules/geoair-geo/geoair-mvt/geoair-mvt-tools",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.mvt.tools.decode.MvtMetadataReaderTest",
+      "module": "geoair-modules/geoair-geo/geoair-mvt/geoair-mvt-tools",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.map.dynamic.mvt.tools.decode.MvtReadLimitsTest",
+      "module": "geoair-modules/geoair-geo/geoair-mvt/geoair-mvt-tools",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.tools.image.GirImageCodecTest",
+      "module": "geoair-standard/geoair-tools",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.web.image.GirImageOutputParametersTest",
+      "module": "geoair-standard/geoair-web",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "cn.geoair.web.mime.SpiMimeLoaderConcurrencyTest",
+      "module": "geoair-standard/geoair-web",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "cleanup": {
+    "postgresStopped": true,
+    "postgresPort": 10840,
+    "junitDirectoriesChecked": 69,
+    "junitDirectoriesRemaining": 0,
+    "runtimeDirectoryRemoved": true,
+    "runtimeDirectory": ".codex/pbf-j8-remove-compat"
+  },
+  "implementationCommits": [
+    {
+      "commit": "9b2e163a5731aa070ebfb4c363c7a6e035fb7311",
+      "scope": "MVT元数据解析"
+    },
+    {
+      "commit": "b0043b09b397e3e3b4f03b63e3c87099c19d0f47",
+      "scope": "ZIP索引与有界读取"
+    },
+    {
+      "commit": "eed2a86b05ff4866287e4d37f4ba0fdcf4a2dd07",
+      "scope": "原始PBF包接入"
+    }
+  ],
+  "revisionBaseCommit": "da20062d",
+  "indexReadiness": "CACHED only; no persistent source marker; explicit rebuild after source/config changes",
+  "buildDuration": "02:17 min",
+  "removedReviewApis": [
+    "getArchiveVersion()",
+    "setArchiveVersion(String)",
+    "findReadyByFileName(String,String)"
+  ]
+}

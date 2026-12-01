@@ -35,8 +35,17 @@ public class TileStorageSupportAdapter {
     }
 
     public TileStorageSupportAdapter(GirLayerConfigContextHelper contextHelper) {
+        this(contextHelper, true);
+    }
+
+    private TileStorageSupportAdapter(GirLayerConfigContextHelper contextHelper, boolean registerGlobal) {
         this.contextHelper = contextHelper;
-        instance = this;
+        if (registerGlobal) instance = this;
+    }
+
+    /** 纯库调用持有独立适配器，不能替换应用已经注册的全局helper和缓存。 */
+    public static TileStorageSupportAdapter createIndependent(GirLayerConfigContextHelper contextHelper) {
+        return new TileStorageSupportAdapter(contextHelper, false);
     }
 
     /**
@@ -111,6 +120,8 @@ public class TileStorageSupportAdapter {
                 return new LocalZipXYZTileStorageSupport(contextHelper);
             case MVT_TILES:
                 return new LocalZipMvtTilesStorageSupport(contextHelper);
+            case PBF_TILES:
+                return new LocalZipPbfTilesStorageSupport(contextHelper);
             default:
                 throw new RuntimeException("LOCAL_ZIP不支持的瓦片格式：" + mapTileType.getValue());
         }
@@ -134,6 +145,8 @@ public class TileStorageSupportAdapter {
                 return new S3Zip3DTerrainStorageSupport(contextHelper);
             case MVT_TILES:
                 return new S3ZipMvtTilesSupport(contextHelper);
+            case PBF_TILES:
+                return new S3ZipPbfTilesStorageSupport(contextHelper);
 
 
             default:

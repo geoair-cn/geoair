@@ -16,6 +16,7 @@ public enum GirMapTileType implements GiVisualValuable<String> {
     S3M("s3m"),
     MVT_TILES("mvt_tiles"), // 包含style.json的一个zip包
     TERRAIN_3D("3d_terrain"),
+    PBF_TILES("pbf_tiles"), // 原始数字路径PBF/MVT瓦片，不要求style.json
     ;
     private final String value;
 

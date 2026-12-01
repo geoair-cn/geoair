@@ -77,6 +77,15 @@ public interface ZipDirectoryGetter {
 
     void preCacheCentralDir(GirLayerConfigContext layerConfigContext, List<ProgressConsumer> progressConsumers);
 
+    /** 强制重写同一归档的当前索引，同时清理相关读取缓存，不保留历史索引。 */
+    default void rebuildCentralDir(GirLayerConfigContext layerConfigContext) {
+        rebuildCentralDir(layerConfigContext, ListUtil.of(new LogProgressConsumer()));
+    }
+
+    default void rebuildCentralDir(GirLayerConfigContext layerConfigContext, List<ProgressConsumer> progressConsumers) {
+        ZipArchiveIndexBuilder.rebuild(layerConfigContext, this, progressConsumers);
+    }
+
     /**
      * 前置检查ZIP文件，并获取到当前的zip的根
      *
