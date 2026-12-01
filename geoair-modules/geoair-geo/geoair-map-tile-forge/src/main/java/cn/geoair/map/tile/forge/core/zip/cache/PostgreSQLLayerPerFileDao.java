@@ -15,6 +15,7 @@ import cn.hutool.core.collection.ListUtil;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,8 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
     }
 
     public PostgreSQLLayerPerFileDao(IAdvExecutor iAdvExecutor, String dataId) {
+        if (dataId == null || !dataId.matches("[a-zA-Z0-9_]+"))
+            throw new IllegalArgumentException("归档数据标识只能包含字母、数字和下划线");
         this.dataId = dataId;
         this.iAdvExecutor = iAdvExecutor;
         this.layerCacheTableName = "tile_central_directory_" + dataId;
@@ -50,6 +53,11 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
 
     private void createLayerTableIfNotExists() throws SQLException {
         if (iAdvExecutor.dIsTableExists(layerCacheTableName)) {
+            if (iAdvExecutor.dGetColumnsByTable(layerCacheTableName).getDataFieldList().stream()
+                    .noneMatch(field -> "crc32".equalsIgnoreCase(field.getColumnName()))) {
+                iAdvExecutor.dExecuteDDL("ALTER TABLE " + layerCacheTableName + " ADD COLUMN IF NOT EXISTS crc32 BIGINT",
+                        layerCacheTableName, "补充归档条目CRC");
+            }
             return;
         }
         String createTableSql = String.format(
@@ -60,6 +68,7 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
                         "compression_method BIGINT NOT NULL, " +
                         "compressed_size BIGINT NOT NULL, " +
                         "uncompressed_size BIGINT NOT NULL, " +
+                        "crc32 BIGINT, " +
                         "name TEXT, " +
                         "entry_size INTEGER NOT NULL, " +
                         "directory_is BOOLEAN NOT NULL, " +
@@ -90,10 +99,16 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
                         "cache_status TEXT NOT NULL, " +
                         "cache_time TIMESTAMP, " +
                         "cache_size BIGINT, " +
+                        "source_version TEXT, " +
                         "last_update TIMESTAMP DEFAULT CURRENT_TIMESTAMP" +
                         ")", CACHE_STATUS_TABLE);
         if (!iAdvExecutor.dIsTableExists(CACHE_STATUS_TABLE)) {
             iAdvExecutor.dExecuteDDL(createStatusTableSql, CACHE_STATUS_TABLE, "创建状态表");
+        } else if (iAdvExecutor.dGetColumnsByTable(CACHE_STATUS_TABLE).getDataFieldList().stream()
+                .noneMatch(field -> "source_version".equalsIgnoreCase(field.getColumnName()))) {
+            // 仅保存当前归档的内部指纹，兼容此前没有该列的派生缓存表，不建立版本历史。
+            iAdvExecutor.dExecuteDDL("ALTER TABLE " + CACHE_STATUS_TABLE + " ADD COLUMN IF NOT EXISTS source_version TEXT",
+                    CACHE_STATUS_TABLE, "补充当前归档源身份");
         }
         String checkSql = String.format("SELECT 1 FROM %s WHERE layer_name = #{dataId}", CACHE_STATUS_TABLE);
         Number exists = iAdvExecutor.bSelectNumber(checkSql, SqlParamMap.of().addOne("dataId", dataId));
@@ -148,31 +163,32 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
         return layerCacheTableName;
     }
 
+    @Override
+    public String getArchiveVersion() {
+        GirAdvOneRow row = iAdvExecutor.bSelectOne("SELECT source_version FROM " + CACHE_STATUS_TABLE + " WHERE layer_name=#{dataId}",
+                SqlParamMap.of().addOne("dataId", dataId));
+        return row == null || row.get("source_version") == null ? null : String.valueOf(row.get("source_version"));
+    }
+
+    @Override
+    public void setArchiveVersion(String source) {
+        iAdvExecutor.bUpdateBySql("UPDATE " + CACHE_STATUS_TABLE + " SET source_version=#{source} WHERE layer_name=#{dataId}",
+                SqlParamMap.of().addOne("source", source).addOne("dataId", dataId));
+    }
+
+    @Override
+    public TileCentralDirectoryModel findReadyByFileName(String source, String fileName) {
+        String sql = "SELECT t.* FROM " + layerCacheTableName + " t JOIN " + CACHE_STATUS_TABLE
+                + " s ON s.layer_name=#{dataId} AND s.source_version=#{source} AND s.cache_status=#{status}"
+                + " WHERE t.file_name=#{fileName} LIMIT 1";
+        GirAdvOneRow row = iAdvExecutor.bSelectOne(sql, SqlParamMap.of().addOne("dataId", dataId)
+                .addOne("source", source).addOne("status", CacheStatus.CACHED.name()).addOne("fileName", fileName));
+        return GutilObject.isEmpty(row) ? null : row.toBeanObj(TileCentralDirectoryModel.class);
+    }
+
     public void insert(TileCentralDirectoryModel entry) throws SQLException {
-
-        String sql = String.format("INSERT INTO %s (" +
-                "local_header_offset, data_offset, compression_method, compressed_size, " +
-                "uncompressed_size, name, entry_size, directory_is, xyz_path, x, y, z, file_name" +
-                ") VALUES (" +
-                "#{localHeaderOffset}, #{dataOffset}, #{compressionMethod}, #{compressedSize}, " +
-                "#{uncompressedSize}, #{name}, #{entrySize}, #{directoryIs}, #{xyzPath}, #{x}, #{y}, #{z}, #{fileName}" +
-                ")", layerCacheTableName);
-
-        iAdvExecutor.bInsertBySql(sql, SqlParamMap.of()
-                .addOne("localHeaderOffset", entry.getLocalHeaderOffset())
-                .addOne("dataOffset", entry.getDataOffset())
-                .addOne("compressionMethod", entry.getCompressionMethod())
-                .addOne("compressedSize", entry.getCompressedSize())
-                .addOne("uncompressedSize", entry.getUncompressedSize())
-                .addOne("name", entry.getName())
-                .addOne("entrySize", entry.getEntrySize())
-                .addOne("directoryIs", entry.isDirectoryIs())
-                .addOne("xyzPath", entry.getXyzPath())
-                .addOne("x", entry.getX())
-                .addOne("y", entry.getY())
-                .addOne("z", entry.getZ())
-                .addOne("fileName", entry.getFileName())
-        );
+        // 命名占位符引擎将null视为缺少参数；复用已按JDBC绑定null的批次路径，不伪造偏移或CRC默认值。
+        batchInsert(Collections.singletonList(entry));
     }
 
     @Override
@@ -196,7 +212,8 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
                 "x",
                 "y",
                 "z",
-                "file_name"
+                "file_name",
+                "crc32"
         );
 
         // 组装批量数据
@@ -216,6 +233,7 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
             row.put("y", entry.getY());
             row.put("z", entry.getZ());
             row.put("file_name", entry.getFileName());
+            row.put("crc32", entry.getCrc32());
 
             rowsData.add(row);
         }
@@ -285,10 +303,18 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
     @Override
     public void doPreCacheStart() {
         try {
-            updateCacheStatus(CacheStatus.CACHING);
+            getCacheProvider().evict("postgresql_cache_" + dataId);
+            // 状态、源身份和旧行同事务重置；重复重建只覆盖当前索引，不追加旧记录。
+            iAdvExecutor.tx(() -> {
+                iAdvExecutor.bUpdateBySql("UPDATE " + CACHE_STATUS_TABLE
+                                + " SET cache_status=#{status},source_version=NULL,cache_time=NULL,cache_size=0,last_update=CURRENT_TIMESTAMP WHERE layer_name=#{dataId}",
+                        SqlParamMap.of().addOne("status", CacheStatus.CACHING.name()).addOne("dataId", dataId));
+                iAdvExecutor.bUpdateBySql("DELETE FROM " + layerCacheTableName, SqlParamMap.of());
+            });
             log.info("图层{}缓存开始", dataId);
         } catch (Exception e) {
             log.error("图层{}缓存启动失败", dataId, e);
+            throw new IllegalStateException("归档索引初始化失败", e);
         }
     }
 
@@ -307,15 +333,23 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
             } catch (SQLException ex) {
                 log.error("更新缓存失败状态失败", ex);
             }
+            throw new IllegalStateException("归档索引完成状态保存失败", e);
         }
+    }
+
+    @Override
+    public void doPreCacheFailed() {
+        iAdvExecutor.bUpdateBySql("UPDATE " + CACHE_STATUS_TABLE
+                        + " SET cache_status=#{status},source_version=NULL,last_update=CURRENT_TIMESTAMP WHERE layer_name=#{dataId}",
+                SqlParamMap.of().addOne("status", CacheStatus.CACHE_FAILED.name()).addOne("dataId", dataId));
+        getCacheProvider().evict("postgresql_cache_" + dataId);
     }
 
     @Override
     public void delCache() {
         try {
 
-            String deleteSql = String.format("TRUNCATE TABLE %s", layerCacheTableName);
-            iAdvExecutor.bUpdateBySql(deleteSql, SqlParamMap.of());
+            doPreCacheStart();
 
             CacheProvider cacheProvider = getCacheProvider();
             String cacheKey = "postgresql_cache_" + dataId;
@@ -327,6 +361,7 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
             log.info("图层{}缓存已清空", dataId);
         } catch (Exception e) {
             log.error("图层{}删除缓存失败", dataId, e);
+            throw new IllegalStateException("归档索引清理失败", e);
         }
     }
 

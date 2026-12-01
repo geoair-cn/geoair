@@ -14,6 +14,7 @@ import com.amazonaws.services.s3.model.ObjectMetadata;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.ProtocolException;
 
  
 public class S3CompressionHandler extends AbstractZipCompressionHandler {
@@ -121,14 +122,23 @@ public class S3CompressionHandler extends AbstractZipCompressionHandler {
              S3ObjectInputStream in = s3Object.getObjectContent();
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
-            byte[] buffer = new byte[BUFFER_SIZE];
+            long requestedLength = end - start + 1;
+            byte[] buffer = new byte[(int) Math.min(BUFFER_SIZE, requestedLength)];
             int bytesRead;
             long readInAttempt = 0;
-            while ((bytesRead = in.read(buffer)) != -1) {
+            // 即使端点忽略Range返回整包，也只能累计当前区间大小，不能先读完整包再验长度。
+            while (readInAttempt < requestedLength) {
+                int remaining = (int) Math.min(buffer.length, requestedLength - readInAttempt);
+                bytesRead = in.read(buffer, 0, remaining);
+                if (bytesRead == -1) break;
+                if (bytesRead == 0) continue;
                 out.write(buffer, 0, bytesRead);
                 readInAttempt += bytesRead;
                 reportReadProgress(progressTotal, progressBase + readInAttempt);
             }
+            // 不累计探针字节；超长响应是协议错误，重复同一请求不能修复忽略Range的端点。
+            if (readInAttempt == requestedLength && in.read() != -1)
+                throw new ProtocolException("S3范围响应超过请求长度，端点可能未遵守Range");
             return out.toByteArray();
         }
     }
@@ -140,6 +150,7 @@ public class S3CompressionHandler extends AbstractZipCompressionHandler {
      * 超时和连接重置大多会直接冒泡到调用方，所以在应用层再兜一层。
      */
     private static boolean isRetryable(Throwable t) {
+        if (t instanceof ProtocolException) return false;
         if (t instanceof AmazonS3Exception) {
             int statusCode = ((AmazonS3Exception) t).getStatusCode();
             return statusCode >= 500 || statusCode == HTTP_STATUS_THROTTLED;

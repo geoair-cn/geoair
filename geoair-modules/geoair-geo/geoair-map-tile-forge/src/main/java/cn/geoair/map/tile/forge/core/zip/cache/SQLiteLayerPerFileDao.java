@@ -68,6 +68,7 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
                     "compression_method BIGINT NOT NULL, " +
                     "compressed_size BIGINT NOT NULL, " +
                     "uncompressed_size BIGINT NOT NULL, " +
+                    "crc32 BIGINT, " +
                     "name TEXT, " +
                     "entry_size INTEGER NOT NULL, " +
                     "directory_is BOOLEAN NOT NULL, " +
@@ -95,6 +96,12 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
                 stmt.execute(createTableSql);
                 stmt.execute(createStatusTableSql);
                 stmt.execute("CREATE TABLE IF NOT EXISTS archive_source (layer_name TEXT PRIMARY KEY, source_version TEXT NOT NULL)");
+                // 仅升级可重建的索引缓存；旧条目允许CRC为空，读取器仍可从局部头恢复。
+                boolean hasCrc = false;
+                try (ResultSet columns = stmt.executeQuery("PRAGMA table_info(" + TABLE_NAME + ")")) {
+                    while (columns.next()) hasCrc |= "crc32".equalsIgnoreCase(columns.getString("name"));
+                }
+                if (!hasCrc) stmt.execute("ALTER TABLE " + TABLE_NAME + " ADD COLUMN crc32 BIGINT");
                 // 初始化当前图层的缓存状态（如果不存在）
                 initCacheStatus(connection);
             }
@@ -271,8 +278,8 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
         init();
         String sql = String.format(
                 "INSERT INTO %s (local_header_offset, data_offset, compression_method, compressed_size, " +
-                "uncompressed_size, name, entry_size, directory_is, xyz_path, x, y, z, file_name) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", TABLE_NAME
+                "uncompressed_size, name, entry_size, directory_is, xyz_path, x, y, z, file_name, crc32) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", TABLE_NAME
         );
         Connection connection = getConnection();
         connection.setAutoCommit(false);
@@ -293,8 +300,8 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
         init();
         String sql = String.format(
                 "INSERT INTO %s (local_header_offset, data_offset, compression_method, compressed_size, " +
-                "uncompressed_size, name, entry_size, directory_is, xyz_path, x, y, z, file_name) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", TABLE_NAME
+                "uncompressed_size, name, entry_size, directory_is, xyz_path, x, y, z, file_name, crc32) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", TABLE_NAME
         );
         Connection connection = getConnection();
         connection.setAutoCommit(false);
@@ -497,12 +504,24 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
     @Override
     public void doPreCacheStart() {
         try {
-            // 重试时清理未完成的派生目录，防止重复追加。
             init();
-            try (Connection connection = getConnection(); Statement statement = connection.createStatement()) {
-                statement.executeUpdate("DELETE FROM " + TABLE_NAME);
+            // 已导出的备份也须失效，否则本地文件移走后可能恢复旧索引。
+            getCacheProvider().evict("sqlLiteCache_" + layerName);
+            try (Connection connection = getConnection()) {
+                connection.setAutoCommit(false);
+                try (PreparedStatement status = connection.prepareStatement("UPDATE cache_status SET cache_status=?,cache_size=0,cache_time=NULL,last_update=CURRENT_TIMESTAMP WHERE layer_name=?");
+                     PreparedStatement source = connection.prepareStatement("DELETE FROM archive_source WHERE layer_name=?");
+                     Statement entries = connection.createStatement()) {
+                    // 就绪状态、旧源身份和旧行在同一事务中退出，读取不能看到半份当前索引。
+                    status.setString(1, CacheStatus.CACHING.name()); status.setString(2, layerName); status.executeUpdate();
+                    source.setString(1, layerName); source.executeUpdate();
+                    entries.executeUpdate("DELETE FROM " + TABLE_NAME);
+                    connection.commit();
+                } catch (SQLException | RuntimeException e) {
+                    connection.rollback();
+                    throw e;
+                }
             }
-            updateCacheStatus(CacheStatus.CACHING);
             log.info("图层{}缓存开始 ", layerName);
         } catch (Exception e) {
             log.error("图层{}缓存失败", layerName, e);
@@ -518,7 +537,13 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
 
     @Override
     public void doPreCacheFailed() {
-        try { updateCacheStatus(CacheStatus.CACHE_FAILED); }
+        try {
+            updateCacheStatus(CacheStatus.CACHE_FAILED);
+            try (Connection connection = getConnection(); PreparedStatement source = connection.prepareStatement("DELETE FROM archive_source WHERE layer_name=?")) {
+                source.setString(1, layerName); source.executeUpdate();
+            }
+            getCacheProvider().evict("sqlLiteCache_" + layerName);
+        }
         catch (SQLException e) { throw new IllegalStateException("无法保存归档失败状态", e); }
     }
 
@@ -550,6 +575,7 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
         stmt.setString(11, entry.getY());
         stmt.setString(12, entry.getZ());
         stmt.setString(13, entry.getFileName());
+        stmt.setObject(14, entry.getCrc32());
     }
 
     private TileCentralDirectoryModel mapResultSetToEntry(ResultSet rs) throws SQLException {
@@ -569,6 +595,14 @@ public class SQLiteLayerPerFileDao implements LayerPerFileDao, AutoCloseable {
         entry.setY(rs.getString("y"));
         entry.setZ(rs.getString("z"));
         entry.setFileName(rs.getString("file_name"));
+        // 只读路径也兼容尚未重建的旧索引，不因缺CRC列而修改或拒绝旧缓存。
+        ResultSetMetaData columns = rs.getMetaData();
+        for (int i = 1; i <= columns.getColumnCount(); i++) {
+            if ("crc32".equalsIgnoreCase(columns.getColumnName(i)) && rs.getObject(i) != null) {
+                entry.setCrc32(rs.getLong(i));
+                break;
+            }
+        }
         return entry;
     }
 
