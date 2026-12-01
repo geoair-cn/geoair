@@ -3,18 +3,12 @@ package cn.geoair.map.tile.forge.fuser.encoding;
 import cn.geoair.map.tile.forge.fuser.image.TileImageFormats;
 import cn.geoair.map.tile.forge.fuser.utils.TileImageUtils;
 import cn.geoair.map.tile.forge.fuser.utils.TileResourceLimits;
+import cn.geoair.tools.image.GirImageCodec;
+import cn.geoair.tools.image.GirImageEncodeOptions;
+import cn.geoair.tools.image.GirImageFormat;
 import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.Locale;
-import javax.imageio.IIOImage;
-import javax.imageio.ImageIO;
-import javax.imageio.ImageWriteParam;
-import javax.imageio.ImageWriter;
-import javax.imageio.plugins.jpeg.JPEGImageWriteParam;
-import javax.imageio.stream.ImageOutputStream;
 
 /** 显式的栅格编码策略，复用读取字节与解码像素限制。 */
 public final class TileImageCodec {
@@ -56,7 +50,7 @@ public final class TileImageCodec {
         if (bytes == null || bytes.length == 0) return bytes;
         String target = canonical(requested);
         if (detect(bytes).equals(target)) return bytes;
-        BufferedImage image = TileImageUtils.readImage(bytes);
+        BufferedImage image = readImage(bytes);
         if (image == null) throw new IOException("瓦片解码失败");
         try {
             if ("jpeg".equals(target) && background == null && transparent(image))
@@ -73,7 +67,7 @@ public final class TileImageCodec {
         TileEncodingMode mode = TileEncodingMode.parse(policy.getMode());
         if (mode == TileEncodingMode.LEGACY || mode == TileEncodingMode.SOURCE)
             return new EncodedTile(bytes, actual, false);
-        BufferedImage image = TileImageUtils.readImage(bytes);
+        BufferedImage image = readImage(bytes);
         if (image == null) throw new IOException("瓦片解码失败");
         try {
             boolean alpha = transparent(image);
@@ -96,40 +90,18 @@ public final class TileImageCodec {
 
     private static byte[] encodeImage(BufferedImage image, String format, int quality, Color background)
             throws IOException {
-        if (!"jpeg".equals(format)) return TileImageUtils.writeImage(image, format);
-        ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
-        BufferedImage rgb = image;
-        if (image.getType() != BufferedImage.TYPE_INT_RGB) {
-            rgb =
-                    new BufferedImage(
-                            image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
-            Graphics2D graphics = rgb.createGraphics();
-            try {
-                if (background != null) {
-                    graphics.setColor(background);
-                    graphics.fillRect(0, 0, rgb.getWidth(), rgb.getHeight());
-                }
-                graphics.drawImage(image, 0, 0, null);
-            } finally {
-                graphics.dispose();
-            }
-        }
-        try (ByteArrayOutputStream output = new ByteArrayOutputStream();
-                ImageOutputStream stream = ImageIO.createImageOutputStream(output)) {
-            JPEGImageWriteParam params = new JPEGImageWriteParam(Locale.ROOT);
-            params.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-            params.setCompressionQuality(quality / 100F);
-            params.setOptimizeHuffmanTables(true);
-            writer.setOutput(stream);
-            writer.write(null, new IIOImage(rgb, null, null), params);
-            stream.flush();
-            byte[] encoded = output.toByteArray();
-            if (encoded.length > TileResourceLimits.getMaxTileBytes())
-                throw new IOException("编码结果超过瓦片大小限制");
-            return encoded;
-        } finally {
-            writer.dispose();
-            if (rgb != image) rgb.flush();
-        }
+        if (!"png".equals(format) && !"jpeg".equals(format)) return TileImageUtils.writeImage(image, format);
+        TileResourceLimits.validateImageDimensions(image.getWidth(), image.getHeight());
+        GirImageEncodeOptions options = TileImageFormats.ordinaryOptions();
+        options.setJpegQuality(quality / 100F);
+        if (background != null) options.setJpegBackground(background);
+        return GirImageCodec.encode(image, "png".equals(format) ? GirImageFormat.PNG : GirImageFormat.JPEG, options);
+    }
+
+    private static BufferedImage readImage(byte[] bytes) throws IOException {
+        // 调用前detect已经校验瓦片宽高，公共核心负责同样受限的普通图片解码。
+        return TileImageFormats.commonFormat(bytes) == null
+                ? TileImageUtils.readImage(bytes)
+                : GirImageCodec.decode(bytes, TileImageFormats.ordinaryOptions());
     }
 }

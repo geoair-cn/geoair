@@ -1,52 +1,57 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-
-  <modelVersion>4.0.0</modelVersion>
-
-  <parent>
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>cn.geoair.devkit</groupId>
+        <artifactId>geoair-standard</artifactId>
+        <version>J17-dev-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
     <groupId>cn.geoair.devkit</groupId>
-    <artifactId>geoair-standard</artifactId>
+    <artifactId>geoair-tools</artifactId>
     <version>J17-dev-SNAPSHOT</version>
-    <relativePath>../pom.xml</relativePath>
-  </parent>
-  <groupId>cn.geoair.devkit</groupId>
-  <artifactId>geoair-tools</artifactId>
-  <version>J17-dev-SNAPSHOT</version>
-  <packaging>jar</packaging>
-  <name>geoair-tools</name>
-  <description>工具库</description>
-
-  <url>https://github.com/geoair-cn/geoair</url>
-
-  <licenses>
-    <license>
-      <name>The Apache Software License, Version 2.0</name>
-      <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
-    </license>
-  </licenses>
-
-  <developers>
-    <developer>
-      <name>zhangfengji</name>
-      <email>zfj20250104@qq.com</email>
-      <organization>geoair</organization>
-      <organizationUrl>https://xmt.geoair.cn/</organizationUrl>
-    </developer>
-  </developers>
-
-  <scm>
-    <connection>scm:git://github.com/geoair-cn/geoair.git</connection>
-    <developerConnection>scm:git:https://github.com:geoair-cn/geoair.git</developerConnection>
-    <tag>HEAD</tag>
+    <packaging>jar</packaging>
+    <name>geoair-tools</name>
+    <description>工具库</description>
     <url>https://github.com/geoair-cn/geoair</url>
-  </scm>
-  <properties>
-    <java.version>17</java.version>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <maven.build.timestamp.format>yyyy-MM-dd-HH-mm-ss</maven.build.timestamp.format>
-    <skipTests>true</skipTests>
-  </properties>
-
-
+    <organization>
+        <name>GeoAir</name>
+        <url>https://xmt.geoair.cn/</url>
+    </organization>
+    <licenses>
+        <license>
+            <name>The Apache Software License, Version 2.0</name>
+            <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <name>zhangfengji</name>
+            <email>zfj20250104@qq.com</email>
+            <organization>geoair</organization>
+            <organizationUrl>https://xmt.geoair.cn/</organizationUrl>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git://github.com/geoair-cn/geoair.git</connection>
+        <developerConnection>scm:git:https://github.com:geoair-cn/geoair.git</developerConnection>
+        <tag>HEAD</tag>
+        <url>https://github.com/geoair-cn/geoair</url>
+    </scm>
+    <properties>
+        <java.version>17</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <maven.build.timestamp.format>yyyy-MM-dd-HH-mm-ss</maven.build.timestamp.format>
+        <skipTests>true</skipTests>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>

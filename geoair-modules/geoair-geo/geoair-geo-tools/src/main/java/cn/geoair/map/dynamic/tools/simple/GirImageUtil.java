@@ -2,6 +2,10 @@ package cn.geoair.map.dynamic.tools.simple;
 
 import cn.geoair.base.log.GiLogger;
 import cn.geoair.base.log.GirLoggerFactory;
+import cn.geoair.tools.image.GirImageCodec;
+import cn.geoair.tools.image.GirImageEncodeOptions;
+import cn.geoair.tools.image.GirImageFormat;
+import cn.geoair.tools.image.GirImageResult;
 import cn.hutool.core.img.Img;
 import cn.hutool.core.img.ImgUtil;
 import cn.hutool.core.io.FileUtil;
@@ -25,6 +29,28 @@ public class GirImageUtil extends ImgUtil {
     private static GiLogger log = GirLoggerFactory.getLogger();
 
     // ========== 基础方法 ==========
+
+    /** 普通 PNG/JPEG 严格转换入口；失败直接抛出异常，旧读写方法的行为保持不变。 */
+    public static GirImageResult convertImage(byte[] source, GirImageFormat target) throws IOException {
+        return GirImageCodec.convert(source, target);
+    }
+
+    /** 调用方明确传入质量、底色和资源限制，不使用云图或瓦片的业务默认值。 */
+    public static GirImageResult convertImage(byte[] source, GirImageFormat target, GirImageEncodeOptions options)
+            throws IOException {
+        return GirImageCodec.convert(source, target, options);
+    }
+
+    /** 普通图片严格解码；先检查尺寸和大小，避免先展开无界像素数组。 */
+    public static BufferedImage decodeImage(byte[] source, GirImageEncodeOptions options) throws IOException {
+        return GirImageCodec.decode(source, options);
+    }
+
+    /** 普通图片严格编码，不能以空数组掩盖编码失败。 */
+    public static byte[] encodeImage(BufferedImage image, GirImageFormat format, GirImageEncodeOptions options)
+            throws IOException {
+        return GirImageCodec.encode(image, format, options);
+    }
 
     public static BufferedImage createEmptyPng(int size) {
         return createEmptyImage(size, null, true);
