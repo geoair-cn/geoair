@@ -56,7 +56,7 @@ public class ZipArchiveRebuildTest {
 
     @After public void restore() { TileTempPathConfig.getInstance().setTempPath(previous); }
 
-    @Test public void unchangedPrecacheSkipsButForceRewritesExactlyOneCurrentIndex() throws Exception {
+    @Test public void cachedPrecacheSkipsButForceRewritesExactlyOneCurrentIndexWithoutAMarker() throws Exception {
         LocalZip3DTileStorageSupport support = support();
         support.preCacheCentralDir(context, Collections.emptyList());
         int scanned = handler.scans.get();
@@ -68,12 +68,48 @@ public class ZipArchiveRebuildTest {
             assertNotNull(old.getCrc32());
             index.insert(old);
             assertEquals(3, rows(index));
+            assertNotNull(index.findReadyByFileName("model.glb"));
+            assertNoArchiveSource(index);
         }
         support.rebuildCentralDir(context, Collections.emptyList());
         assertTrue(handler.scans.get() > scanned);
-        try (SQLiteLayerPerFileDao index = new SQLiteLayerPerFileDao(context.getDataId())) { assertEquals(2, rows(index)); }
+        try (SQLiteLayerPerFileDao index = new SQLiteLayerPerFileDao(context.getDataId())) {
+            assertEquals(2, rows(index)); assertNotNull(index.findReadyByFileName("model.glb")); assertNoArchiveSource(index);
+        }
         try (Stream<Path> files = Files.list(folder.getRoot().toPath().resolve("sql_lite_meta"))) {
             assertEquals(1, files.filter(file -> file.getFileName().toString().endsWith("_tiles.sqlite")).count());
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Test public void rebuildingAndFailureLeaveLegacySourceTableAndColumnUntouched() throws Exception {
+        LocalZip3DTileStorageSupport support = support();support.preCacheCentralDir(context, Collections.emptyList());
+        try (SQLiteLayerPerFileDao index = new SQLiteLayerPerFileDao(context.getDataId());
+             Connection connection = DriverManager.getConnection("jdbc:sqlite:" + Paths.get(index.getTableName()).toUri());
+             Statement sql = connection.createStatement()) {
+            // 版本字段和表仅是遗留夹具；触发器确保新的生产SQL不再写入或删除它们。
+            sql.execute("ALTER TABLE cache_status ADD COLUMN source_version TEXT DEFAULT 'legacy-status-marker'");
+            sql.execute("CREATE TABLE archive_source(layer_name TEXT PRIMARY KEY,source_version TEXT NOT NULL)");
+            sql.execute("INSERT INTO archive_source VALUES('rebuild','legacy-table-marker')");
+            sql.execute("CREATE TRIGGER keep_legacy_status BEFORE UPDATE OF source_version ON cache_status BEGIN SELECT RAISE(ABORT,'legacy marker is read only'); END");
+            for (String action : new String[]{"INSERT", "UPDATE", "DELETE"})
+                sql.execute("CREATE TRIGGER keep_legacy_source_" + action.toLowerCase() + " BEFORE " + action
+                        + " ON archive_source BEGIN SELECT RAISE(ABORT,'legacy source table is read only'); END");
+            index.setArchiveVersion("ignored"); assertNull(index.getArchiveVersion());
+            assertEquals("Old/model.glb", index.findReadyByFileName("unrelated-marker", "model.glb").getName());
+            support.preCacheCentralDir(context, Collections.emptyList());
+            writeArchive("New/", "new", false);support.rebuildCentralDir(context, Collections.emptyList());
+            assertEquals("New/model.glb", index.findReadyByFileName("model.glb").getName());
+            assertEquals("new", text(support.getTileData(context, "model.glb", "", "")));
+            handler.failScan = true;
+            assertThrows(IllegalStateException.class, () -> support.rebuildCentralDir(context, Collections.emptyList()));
+            assertNull(index.findReadyByFileName("model.glb"));
+            try (ResultSet row = sql.executeQuery("SELECT source_version FROM cache_status WHERE layer_name='rebuild'")) {
+                assertTrue(row.next()); assertEquals("legacy-status-marker", row.getString(1));
+            }
+            try (ResultSet row = sql.executeQuery("SELECT source_version FROM archive_source WHERE layer_name='rebuild'")) {
+                assertTrue(row.next()); assertEquals("legacy-table-marker", row.getString(1));
+            }
         }
     }
 
@@ -117,7 +153,8 @@ public class ZipArchiveRebuildTest {
         catch (IllegalStateException expected) { assertNotNull(expected.getCause()); }
         try (SQLiteLayerPerFileDao index = new SQLiteLayerPerFileDao(context.getDataId())) {
             assertEquals(SQLiteLayerPerFileDao.CacheStatus.CACHE_FAILED, index.getCacheStatus());
-            assertNull(index.getArchiveVersion());
+            assertNull(index.findReadyByFileName("model.glb"));
+            assertNoArchiveSource(index);
             assertEquals(0, rows(index));
         }
         handler.failScan = false;
@@ -205,6 +242,18 @@ public class ZipArchiveRebuildTest {
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + Paths.get(index.getTableName()).toUri());
              Statement sql = connection.createStatement(); ResultSet result = sql.executeQuery("SELECT COUNT(*) FROM tile_central_directory")) {
             assertTrue(result.next()); return result.getLong(1);
+        }
+    }
+
+    private static void assertNoArchiveSource(SQLiteLayerPerFileDao index) throws Exception {
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + Paths.get(index.getTableName()).toUri());
+             Statement sql = connection.createStatement()) {
+            try (ResultSet tables = sql.executeQuery("SELECT COUNT(*) FROM sqlite_master WHERE name='archive_source'")) {
+                assertTrue(tables.next()); assertEquals("新索引不应创建源标识表", 0, tables.getInt(1));
+            }
+            try (ResultSet columns = sql.executeQuery("PRAGMA table_info(cache_status)")) {
+                while (columns.next()) assertNotEquals("source_version", columns.getString("name"));
+            }
         }
     }
 }

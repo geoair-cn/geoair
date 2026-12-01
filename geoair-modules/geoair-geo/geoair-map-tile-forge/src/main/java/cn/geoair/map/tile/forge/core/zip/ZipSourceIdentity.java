@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/** 只读取源文件元信息，不对数百GB正文计算哈希。配置和源版本共同隔离索引及提取文件。 */
+/** 读取源元信息生成提取缓存键，并检查单次读取/构建期间源是否变化；不持久化为索引版本。 */
 public final class ZipSourceIdentity {
     private ZipSourceIdentity() { }
 

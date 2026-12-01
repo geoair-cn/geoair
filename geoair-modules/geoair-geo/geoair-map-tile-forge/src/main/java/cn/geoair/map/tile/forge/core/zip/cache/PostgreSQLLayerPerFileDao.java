@@ -99,16 +99,10 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
                         "cache_status TEXT NOT NULL, " +
                         "cache_time TIMESTAMP, " +
                         "cache_size BIGINT, " +
-                        "source_version TEXT, " +
                         "last_update TIMESTAMP DEFAULT CURRENT_TIMESTAMP" +
                         ")", CACHE_STATUS_TABLE);
         if (!iAdvExecutor.dIsTableExists(CACHE_STATUS_TABLE)) {
             iAdvExecutor.dExecuteDDL(createStatusTableSql, CACHE_STATUS_TABLE, "创建状态表");
-        } else if (iAdvExecutor.dGetColumnsByTable(CACHE_STATUS_TABLE).getDataFieldList().stream()
-                .noneMatch(field -> "source_version".equalsIgnoreCase(field.getColumnName()))) {
-            // 仅保存当前归档的内部指纹，兼容此前没有该列的派生缓存表，不建立版本历史。
-            iAdvExecutor.dExecuteDDL("ALTER TABLE " + CACHE_STATUS_TABLE + " ADD COLUMN IF NOT EXISTS source_version TEXT",
-                    CACHE_STATUS_TABLE, "补充当前归档源身份");
         }
         String checkSql = String.format("SELECT 1 FROM %s WHERE layer_name = #{dataId}", CACHE_STATUS_TABLE);
         Number exists = iAdvExecutor.bSelectNumber(checkSql, SqlParamMap.of().addOne("dataId", dataId));
@@ -163,26 +157,14 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
         return layerCacheTableName;
     }
 
+    /** 当前表仅在CACHED状态下提供条目，旧源标识列是否存在均不影响命中。 */
     @Override
-    public String getArchiveVersion() {
-        GirAdvOneRow row = iAdvExecutor.bSelectOne("SELECT source_version FROM " + CACHE_STATUS_TABLE + " WHERE layer_name=#{dataId}",
-                SqlParamMap.of().addOne("dataId", dataId));
-        return row == null || row.get("source_version") == null ? null : String.valueOf(row.get("source_version"));
-    }
-
-    @Override
-    public void setArchiveVersion(String source) {
-        iAdvExecutor.bUpdateBySql("UPDATE " + CACHE_STATUS_TABLE + " SET source_version=#{source} WHERE layer_name=#{dataId}",
-                SqlParamMap.of().addOne("source", source).addOne("dataId", dataId));
-    }
-
-    @Override
-    public TileCentralDirectoryModel findReadyByFileName(String source, String fileName) {
+    public TileCentralDirectoryModel findReadyByFileName(String fileName) {
         String sql = "SELECT t.* FROM " + layerCacheTableName + " t JOIN " + CACHE_STATUS_TABLE
-                + " s ON s.layer_name=#{dataId} AND s.source_version=#{source} AND s.cache_status=#{status}"
+                + " s ON s.layer_name=#{dataId} AND s.cache_status=#{status}"
                 + " WHERE t.file_name=#{fileName} LIMIT 1";
         GirAdvOneRow row = iAdvExecutor.bSelectOne(sql, SqlParamMap.of().addOne("dataId", dataId)
-                .addOne("source", source).addOne("status", CacheStatus.CACHED.name()).addOne("fileName", fileName));
+                .addOne("status", CacheStatus.CACHED.name()).addOne("fileName", fileName));
         return GutilObject.isEmpty(row) ? null : row.toBeanObj(TileCentralDirectoryModel.class);
     }
 
@@ -304,10 +286,10 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
     public void doPreCacheStart() {
         try {
             getCacheProvider().evict("postgresql_cache_" + dataId);
-            // 状态、源身份和旧行同事务重置；重复重建只覆盖当前索引，不追加旧记录。
+            // 状态和旧行同事务重置；重复重建只覆盖当前索引，不追加旧记录。
             iAdvExecutor.tx(() -> {
                 iAdvExecutor.bUpdateBySql("UPDATE " + CACHE_STATUS_TABLE
-                                + " SET cache_status=#{status},source_version=NULL,cache_time=NULL,cache_size=0,last_update=CURRENT_TIMESTAMP WHERE layer_name=#{dataId}",
+                                + " SET cache_status=#{status},cache_time=NULL,cache_size=0,last_update=CURRENT_TIMESTAMP WHERE layer_name=#{dataId}",
                         SqlParamMap.of().addOne("status", CacheStatus.CACHING.name()).addOne("dataId", dataId));
                 iAdvExecutor.bUpdateBySql("DELETE FROM " + layerCacheTableName, SqlParamMap.of());
             });
@@ -340,7 +322,7 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
     @Override
     public void doPreCacheFailed() {
         iAdvExecutor.bUpdateBySql("UPDATE " + CACHE_STATUS_TABLE
-                        + " SET cache_status=#{status},source_version=NULL,last_update=CURRENT_TIMESTAMP WHERE layer_name=#{dataId}",
+                        + " SET cache_status=#{status},last_update=CURRENT_TIMESTAMP WHERE layer_name=#{dataId}",
                 SqlParamMap.of().addOne("status", CacheStatus.CACHE_FAILED.name()).addOne("dataId", dataId));
         getCacheProvider().evict("postgresql_cache_" + dataId);
     }

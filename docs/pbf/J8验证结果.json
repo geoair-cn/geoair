@@ -9,16 +9,16 @@
   "testExecutable": "G:/Program Files/Java/jdk1.8.0_472/bin/java.exe",
   "runtimeVerifiedBy": "Windows进程路径与实际Surefire调用栈",
   "suiteCount": 48,
-  "tests": 285,
-  "passed": 284,
+  "tests": 289,
+  "passed": 288,
   "failures": 0,
   "errors": 0,
   "skipped": 1,
   "archive": {
     "indexedTiles": 3647210,
     "samples": 49,
-    "indexBytes": 596148224,
-    "elapsedMillis": 90509,
+    "indexBytes": 596140032,
+    "elapsedMillis": 83471,
     "sourceSha256VerifiedAfterTests": "c27296e09c6f3e63e7458a057976990424dc67c4dcb21fcb0bb060405b7f81e8"
   },
   "suites": [
@@ -289,7 +289,7 @@
     {
       "name": "cn.geoair.map.tile.forge.core.zip.ZipArchivePostgreSqlTest",
       "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
-      "tests": 3,
+      "tests": 5,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -297,7 +297,7 @@
     {
       "name": "cn.geoair.map.tile.forge.core.zip.ZipArchiveRebuildTest",
       "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
-      "tests": 8,
+      "tests": 9,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -353,7 +353,7 @@
     {
       "name": "cn.geoair.map.tile.forge.core.zip.ZipOnDemandTest",
       "module": "geoair-modules/geoair-geo/geoair-map-tile-forge",
-      "tests": 13,
+      "tests": 14,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -412,7 +412,8 @@
     "postgresPort": 10840,
     "junitDirectoriesChecked": 138,
     "junitDirectoriesRemaining": 0,
-    "runtimeDirectoryRemoved": true
+    "runtimeDirectoryRemoved": true,
+    "runtimeDirectory": ".codex/pbf-j8-remove-source"
   },
   "implementationCommits": [
     {
@@ -427,5 +428,8 @@
       "commit": "eed2a86b05ff4866287e4d37f4ba0fdcf4a2dd07",
       "scope": "原始PBF包接入"
     }
-  ]
+  ],
+  "revisionBaseCommit": "d72d4279",
+  "indexReadiness": "CACHED only; no persistent source marker; explicit rebuild after source/config changes",
+  "buildDuration": "02:23 min"
 }

@@ -41,7 +41,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Lock;
 
-/** 索引只是加速层。缓存均有容量上限，按源版本隔离，不缓存归档正文。 */
+/** 索引按当前就绪状态查询；提取缓存按源信息隔离，均有容量上限。 */
 public final class ZipResourceReader {
     private static final GiLogger LOG = GirLoggerFactory.getLogger(ZipResourceReader.class);
     private static final Map<ZipResourceReader, Boolean> READERS = Collections.synchronizedMap(new WeakHashMap<ZipResourceReader, Boolean>());
@@ -69,20 +69,20 @@ public final class ZipResourceReader {
 
     public RootPathInfo root(GirLayerConfigContext context) {
         Lock lock = acquire(context);
-        try { return root(context, identity(context)); }
+        try { return root(context, cacheIdentity(context)); }
         finally { lock.unlock(); }
     }
 
-    private RootPathInfo root(GirLayerConfigContext context, String identity) {
+    private RootPathInfo root(GirLayerConfigContext context, String cacheIdentity) {
         try {
-            return roots.get(identity, () -> owner.preCheckZipAndGetRoot(context, owner.getICompressionHandler()));
+            return roots.get(cacheIdentity, () -> owner.preCheckZipAndGetRoot(context, owner.getICompressionHandler()));
         } catch (ExecutionException e) { throw failure(ZipReadFailure.INVALID_ARCHIVE, "无法识别ZIP数据根目录", e.getCause()); }
         catch (UncheckedExecutionException e) { throw failure(ZipReadFailure.INVALID_ARCHIVE, "无法识别ZIP数据根目录", e.getCause()); }
     }
 
     public Path directory(GirLayerConfigContext context) {
         Lock lock = acquire(context);
-        try { return directory(context, identity(context)); }
+        try { return directory(context, cacheIdentity(context)); }
         finally { lock.unlock(); }
     }
 
@@ -95,11 +95,11 @@ public final class ZipResourceReader {
 
     private String readArcgisMetadataLocked(GirLayerConfigContext context, String fileName) {
         ZipPaths.relative(fileName);
-        String identity = identity(context);
-        String directory = root(context, identity).getRootPath();
+        String cacheIdentity = cacheIdentity(context);
+        String directory = root(context, cacheIdentity).getRootPath();
         ICompressionHandler handler = owner.getICompressionHandler();
         try {
-            CentralDirectoryModel entry = entries.get(identity + ":@metadata:" + fileName, () -> {
+            CentralDirectoryModel entry = entries.get(cacheIdentity + ":@metadata:" + fileName, () -> {
                 CentralDirectoryModel[] selected = {null};
                 handler.scanAllEntries(context.getObjectKey(), (candidate, total, current) -> {
                     String name = candidate.getName();
@@ -113,16 +113,16 @@ public final class ZipResourceReader {
                 return selected[0];
             });
             byte[] bytes = handler.readAndDecompressEntry(entry, context.getObjectKey());
-            if (!identity.equals(identity(context))) throw new ZipReadException(ZipReadFailure.SOURCE_CHANGED, "ZIP源已变化，请重试", null);
+            if (!cacheIdentity.equals(cacheIdentity(context))) throw new ZipReadException(ZipReadFailure.SOURCE_CHANGED, "ZIP源已变化，请重试", null);
             return new String(bytes, StandardCharsets.UTF_8);
         } catch (ExecutionException | UncheckedExecutionException e) { throw failure(ZipReadFailure.INVALID_ARCHIVE, "ZIP配置文件定位失败", e.getCause()); }
         catch (IOException e) { throw failure(ZipReadFailure.READ_FAILED, "ZIP配置文件读取失败", e); }
     }
 
-    private Path directory(GirLayerConfigContext context, String identity) {
-        // dataId 不参与目录拼接，防止错误配置越出缓存根；身份哈希已经包含图层、格式和源版本。
+    private Path directory(GirLayerConfigContext context, String cacheIdentity) {
+        // dataId 不参与目录拼接，防止错误配置越出缓存根；缓存身份哈希已经包含图层、格式和当前源信息。
         Path root = Paths.get(TileTempPathConfig.getInstance().getTempPath()).toAbsolutePath().normalize()
-                .resolve("zip_resources").resolve(identity);
+                .resolve("zip_resources").resolve(cacheIdentity);
         try { Files.createDirectories(root); }
         catch (IOException e) { throw failure(ZipReadFailure.EXTRACTION_FAILED, "无法创建ZIP资源缓存目录", e); }
         return root;
@@ -164,13 +164,13 @@ public final class ZipResourceReader {
 
     private Path extractLocked(GirLayerConfigContext context, String relative, long maxEntryBytes) {
         ZipPaths.relative(relative);
-        String identity = identity(context);
-        Path root = directory(context, identity);
+        String cacheIdentity = cacheIdentity(context);
+        Path root = directory(context, cacheIdentity);
         Path target = ZipPaths.inside(root, relative);
         try {
             return ExtractLockUtils.withLock(target.toString(), options.getLockTimeoutMillis(), () -> {
                 if (Files.isRegularFile(target)) { checkFileSize(target, maxEntryBytes); return target; }
-                CentralDirectoryModel entry = find(context, identity, relative);
+                CentralDirectoryModel entry = find(context, cacheIdentity, relative);
                 if (entry == null) return null;
                 if (entry.getCompressedSize() < 0 || entry.getCompressedSize() > maxEntryBytes
                         || entry.getUncompressedSize() < 0 || entry.getUncompressedSize() > maxEntryBytes)
@@ -181,7 +181,7 @@ public final class ZipResourceReader {
                 try {
                     owner.getICompressionHandler().readAndDecompressEntryToLocal(entry, context.getObjectKey(), temporary.toString());
                     checkFileSize(temporary, maxEntryBytes);
-                    if (!identity.equals(identity(context)))
+                    if (!cacheIdentity.equals(cacheIdentity(context)))
                         throw new ZipReadException(ZipReadFailure.SOURCE_CHANGED, "ZIP源在读取期间发生变化，请重试", null);
                     LocalWriteUtils.replaceAtomically(temporary, target);
                     return target;
@@ -195,14 +195,14 @@ public final class ZipResourceReader {
         }
     }
 
-    private CentralDirectoryModel find(GirLayerConfigContext context, String identity, String relative) {
-        String key = identity + ":" + relative;
+    private CentralDirectoryModel find(GirLayerConfigContext context, String cacheIdentity, String relative) {
+        String key = cacheIdentity + ":" + relative;
         if (missing.getIfPresent(key) != null) return null;
         try {
             return entries.get(key, () -> {
-                CentralDirectoryModel indexed = indexed(context, identity, relative);
+                CentralDirectoryModel indexed = indexed(context, cacheIdentity, relative);
                 if (indexed != null) return indexed;
-                RootPathInfo root = root(context, identity);
+                RootPathInfo root = root(context, cacheIdentity);
                 String path = relative.equals(root.getRootFileStandardName()) ? root.getRootFilePath() : root.getRootPath() + relative;
                 ICompressionHandler reader = owner.getICompressionHandler();
                 CentralDirectoryModel entry = reader.findEntryInCentralDir(
@@ -224,29 +224,25 @@ public final class ZipResourceReader {
         }
     }
 
-    private CentralDirectoryModel indexed(GirLayerConfigContext context, String identity, String relative) {
-        if (unavailableIndexes.getIfPresent(identity) != null) return null;
+    private CentralDirectoryModel indexed(GirLayerConfigContext context, String cacheIdentity, String relative) {
+        if (unavailableIndexes.getIfPresent(cacheIdentity) != null) return null;
         try (LayerPerFileDao index = owner.getContextHelper().getLayerPerFileDao(context)) {
-            // 未标记版本的旧索引不可信，也不在请求线程下载或初始化索引文件。
-            if (!identity.equals(index.getArchiveVersion())) {
-                unavailableIndexes.put(identity, true);
-                return null;
-            }
-            return index.findReadyByFileName(identity, relative);
+            // 内置DAO仅查询CACHED索引，不在请求线程恢复整份大索引；普通未命中仍可查询其它条目。
+            return index.findReadyByFileName(relative);
         } catch (Exception e) {
-            unavailableIndexes.put(identity, true);
+            unavailableIndexes.put(cacheIdentity, true);
             LOG.warn("ZIP索引不可用，本次从源归档读取，数据={}，原因={}", context.getDataId(), e.getClass().getSimpleName());
             return null;
         }
     }
 
-    private String identity(GirLayerConfigContext context) {
+    private String cacheIdentity(GirLayerConfigContext context) {
         try {
-            String identity = ZipSourceIdentity.of(context, owner.getICompressionHandler());
-            sources.put(identity, ZipArchiveLocks.key(context));
-            return identity;
+            String cacheIdentity = ZipSourceIdentity.of(context, owner.getICompressionHandler());
+            sources.put(cacheIdentity, ZipArchiveLocks.key(context));
+            return cacheIdentity;
         }
-        catch (Exception e) { throw failure(ZipReadFailure.READ_FAILED, "无法读取ZIP源版本", e); }
+        catch (Exception e) { throw failure(ZipReadFailure.READ_FAILED, "无法读取ZIP缓存源信息", e); }
     }
 
     private Lock acquire(GirLayerConfigContext context) {
@@ -280,7 +276,7 @@ public final class ZipResourceReader {
         }
     }
 
-    /** 调用方持有同一归档的写锁，只清理当前数据已知源指纹，不清空共享缓存根。 */
+    /** 调用方持有同一归档的写锁，只清理当前数据已知提取缓存键，不清空共享缓存根。 */
     public static void invalidate(GirLayerConfigContext context, String... fingerprints) throws IOException {
         String source = ZipArchiveLocks.key(context);
         Set<String> identities = new HashSet<String>();
@@ -306,23 +302,23 @@ public final class ZipResourceReader {
                 if (separator > 0 && identities.contains(key.substring(0, separator))) reader.missing.invalidate(key);
             }
         }
-        for (String identity : identities) deleteDirectory(identity);
+        for (String cacheIdentity : identities) deleteDirectory(cacheIdentity);
     }
 
     /** 当前索引已完整写入，立即解除构建期间的索引不可用缓存。 */
-    public static void indexReady(String identity) {
-        for (ZipResourceReader reader : readers()) reader.unavailableIndexes.invalidate(identity);
+    public static void indexReady(String cacheIdentity) {
+        for (ZipResourceReader reader : readers()) reader.unavailableIndexes.invalidate(cacheIdentity);
     }
 
     private static List<ZipResourceReader> readers() {
         synchronized (READERS) { return new ArrayList<ZipResourceReader>(READERS.keySet()); }
     }
 
-    private static void deleteDirectory(String identity) throws IOException {
+    private static void deleteDirectory(String cacheIdentity) throws IOException {
         Path base = Paths.get(TileTempPathConfig.getInstance().getTempPath()).toAbsolutePath().normalize().resolve("zip_resources");
-        final Path target = base.resolve(identity);
+        final Path target = base.resolve(cacheIdentity);
         if (!Files.exists(target)) return;
-        final Path expected = base.toRealPath().resolve(identity);
+        final Path expected = base.toRealPath().resolve(cacheIdentity);
         if (!target.getParent().equals(base) || !target.toRealPath().equals(expected))
             throw new IOException("ZIP缓存目录包含重定向，拒绝清理");
         Files.walkFileTree(target, new SimpleFileVisitor<Path>() {
