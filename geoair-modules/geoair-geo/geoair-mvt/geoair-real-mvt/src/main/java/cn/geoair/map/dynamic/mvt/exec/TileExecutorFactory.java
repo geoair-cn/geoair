@@ -32,6 +32,7 @@ public class TileExecutorFactory {
      */
     public static ITileExecutor getInstance(
             TileRequestParams params, String layerName) {
+        params = params.copy();
         IAdvExecutor iAdvExecutor = GirAdvQuery.getIAdvExecutor(
                 params.getDsId(), params.getSchemaName());
         if (iAdvExecutor instanceof AdvExecutorPG) {

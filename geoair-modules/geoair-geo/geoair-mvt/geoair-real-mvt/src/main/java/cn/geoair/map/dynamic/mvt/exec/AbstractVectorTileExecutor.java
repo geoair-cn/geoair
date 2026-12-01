@@ -12,6 +12,10 @@ import cn.geoair.map.dynamic.mvt.dto.TileGlobalConfig;
 import cn.geoair.map.dynamic.mvt.dto.TileRequestParams;
 import cn.geoair.map.dynamic.mvt.tools.AdvMvtDensityUtils;
 import cn.geoair.map.dynamic.mvt.tools.param.TileExecParams;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryMode;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryTransform;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtLabelPointOwnership;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryException;
 
 import cn.geoair.map.dynamic.tools.GirGeoTools;
 import cn.geoair.map.dynamic.tools.page.PageActuator;
@@ -24,14 +28,17 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.ObjectUtils;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.util.LinearComponentExtracter;
 import org.locationtech.jts.io.WKBReader;
-import org.locationtech.jts.io.WKTReader;
 
 /**
  * 矢量瓦片查询抽象基类
@@ -86,6 +93,10 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
                 keepFieldList.add(trimmed);
             }
         }
+        if (StrUtil.isNotBlank(requestParams.getIdFieldName()) && !requestParams.isKeepFieldAll()
+                && !keepFieldList.contains(requestParams.getIdFieldName())) {
+            throw new IllegalArgumentException("业务标识字段必须加入允许输出字段列表");
+        }
     }
 
     @Override
@@ -97,7 +108,7 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
                 .setTileExecParams(this.tileExecParams.copy())
                 .setLayerName(layerName)
                 .setVersion(2)
-                .setCustomVariable(customVariable);
+                .setCustomVariable(TileRequestParams.copyVariables(customVariable));
         return tileGlobalConfig;
     }
 
@@ -155,7 +166,7 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
                 requestParams.getSrid(),
                 requestParams.getGeomFieldName(),
                 requestParams.getDsId())) {
-            log.error("缺少必要参数，无法查询瓦片数据，当前参数：{}", requestParams.toString());
+            log.error("缺少必要参数，无法查询瓦片数据");
             return null;
         }
         String polygonFunction = getBufferBboxSqlFunction(tileExecParams);
@@ -270,8 +281,11 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
                 girAdvOneRows = iAdvExecutor.bSelectList(excuteSQL);
             }
         } catch (Exception e) {
-            log.error("获取瓦片数据列表失败", e);
-            throw new RuntimeException(e);
+            log.error("获取瓦片数据列表失败，错误类型：{}", e.getClass().getSimpleName());
+            if (e instanceof MvtGeometryException) {
+                throw (MvtGeometryException) e;
+            }
+            throw new IllegalStateException("数据查询失败");
         }
         processGirAdvOneRowList(
                 girAdvOneRows,
@@ -297,10 +311,35 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
             transList =
                     girAdvOneRows
                             .stream()
+                            .map(AbstractVectorTileExecutor::copyFeature)
                             .peek(this::featuresTransform)
                             .collect(Collectors.toList());
         }
-        if (TileExecutorConfig.DensityOptStrategy.DENSITY_MERGING.equals(densityOptStrategy)) {
+        if (requestParams.getGeometryMode() == MvtGeometryMode.LABEL_POINT
+                && StrUtil.isNotBlank(requestParams.getIdFieldName())) {
+            // 仅按业务身份消除 SQL/分页产生的记录副本，同名的不同身份始终独立。
+            Map<Object, GirAdvOneRow> byId = new LinkedHashMap<>();
+            List<GirAdvOneRow> unique = new ArrayList<>();
+            for (GirAdvOneRow row : transList) {
+                Object id = row.get(requestParams.getIdFieldName());
+                Geometry geometry = (Geometry) row.get(GEOM_FIELD_ALIAS_IN_TRAN);
+                if (id == null || geometry == null) {
+                    unique.add(row);
+                    continue;
+                }
+                GirAdvOneRow previous = byId.get(id);
+                if (previous == null) {
+                    byId.put(id, row);
+                    unique.add(row);
+                } else if (!geometry.equalsExact((Geometry) previous.get(GEOM_FIELD_ALIAS_IN_TRAN))) {
+                    failedGeometries.incrementAndGet();
+                    throw new MvtGeometryException(MvtGeometryMode.LABEL_POINT, "同一业务标识对应不同代表点");
+                }
+            }
+            transList = unique;
+        }
+        if (requestParams.getGeometryMode() == MvtGeometryMode.ORIGINAL
+                && TileExecutorConfig.DensityOptStrategy.DENSITY_MERGING.equals(densityOptStrategy)) {
             List<GirAdvOneRow> girAdvOneRowsCoalesce =
                     AdvMvtDensityUtils.doCoalesceBySpatialDensity(
                             transList,
@@ -315,11 +354,14 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
     }
 
     public void featuresTransform(GirAdvOneRow oneRow) {
+        sourceGeometries.incrementAndGet();
         try {
 
             String geomEncodeStr = oneRow.getStr(GEOM_FIELD_ALIAS_IN_SQL);
             if (StrUtil.isEmpty(geomEncodeStr)) {
+                emptyGeometries.incrementAndGet();
                 oneRow.remove(GEOM_FIELD_ALIAS_IN_SQL);
+                oneRow.remove(GEOM_FIELD_ALIAS_IN_TRAN);
                 return;
             }
             Geometry geometry;
@@ -327,27 +369,60 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
             byte[] decode = Base64.decode(geomEncodeStr);
             WKBReader wkbReader = new WKBReader();
             geometry = wkbReader.read(decode);
-            if (!ObjectUtil.equals(gridSrid, sourceDataSrid)) {
-                geometry = GirGeoTools.defaultInstance().getSridOpt().convert(geometry, sourceDataSrid, gridSrid);
-            }
-            Geometry finalGeometry = geometry;
-            if (geometry != null) {
-                try {
-                    Geometry gridExtentBufferBoxGeom =
-                            this.tileExecParams.getGridExtentBufferBoxGeom();
-                    finalGeometry = gridExtentBufferBoxGeom.intersection(geometry);
-                } catch (Exception e) {
-                    // 裁剪失败时忽略，后续 PipelineBuilder 会再裁剪
-                }
-            }
+            Geometry finalGeometry = prepareSourceGeometry(geometry);
+            oneRow.remove(GEOM_FIELD_ALIAS_IN_TRAN);
             if (finalGeometry != null && !finalGeometry.isEmpty()) {
                 oneRow.put(GEOM_FIELD_ALIAS_IN_TRAN, finalGeometry);
             }
             oneRow.remove(GEOM_FIELD_ALIAS_IN_SQL);
         } catch (Exception e) {
-            log.error("featuresTransform异常", e);
-            throw new RuntimeException("几何转换错误");
+            failedGeometries.incrementAndGet();
+            if (e instanceof MvtGeometryException) {
+                throw (MvtGeometryException) e;
+            }
+            throw new MvtGeometryException(requestParams.getGeometryMode(), "源几何解析、投影或派生失败");
         }
+    }
+
+    /** 必须先从完整源几何派生，再投影、确定归属和裁剪；查询仅使用相交条件，不截断源几何。 */
+    protected Geometry prepareSourceGeometry(Geometry source) {
+        Geometry geometry = MvtGeometryTransform.transform(source, requestParams.getGeometryMode());
+        if (geometry == null) {
+            emptyGeometries.incrementAndGet();
+            return null;
+        }
+        if (gridSrid != sourceDataSrid) {
+            geometry = GirGeoTools.defaultInstance().getSridOpt().convert(geometry, sourceDataSrid, gridSrid);
+        }
+        if (requestParams.getGeometryMode() == MvtGeometryMode.LABEL_POINT) {
+            if (!MvtLabelPointOwnership.owns(geometry, tileExecParams.getGridExtent(), gridSrid)) {
+                outsideTileGeometries.incrementAndGet();
+                return null;
+            }
+            return geometry;
+        }
+        try {
+            Geometry clipped = tileExecParams.getGridExtentBufferBoxGeom().intersection(geometry);
+            if (requestParams.getGeometryMode() == MvtGeometryMode.BOUNDARY && geometry.getDimension() == 1) {
+                // 面边界仅与瓦片角点相切时可能得到孤立点，这不是线边界输出，必须排除。
+                clipped = LinearComponentExtracter.getGeometry(clipped);
+            }
+            return clipped;
+        } catch (RuntimeException e) {
+            // 保留旧裁剪失败后的编码器兜底，但 BOUNDARY 已经是完整真实边界。
+            return geometry;
+        }
+    }
+
+    /** 数据库适配层可能复用结果对象，处理前复制行与全部几何值。 */
+    protected static GirAdvOneRow copyFeature(GirAdvOneRow source) {
+        GirAdvOneRow result = GirAdvOneRow.ofByMap(source);
+        for (Map.Entry<String, Object> entry : result.entrySet()) {
+            if (entry.getValue() instanceof Geometry) {
+                entry.setValue(((Geometry) entry.getValue()).copy());
+            }
+        }
+        return result;
     }
 
     public List<GirAdvOneRow> parallelPageQueryReturnList(
@@ -358,6 +433,7 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
 
         Long maxPageNumber = tileExecutorConfig.getMaxPageNumber();
         Long maxPageSize = tileExecutorConfig.getMaxPageSize();
+        AtomicReference<RuntimeException> pageFailure = new AtomicReference<>();
 
         PageActuator<GirAdvOneRow> pageActuatorOpt =
                 GirGeoTools.defaultInstance().getPageActuatorOpt(
@@ -381,11 +457,18 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
                             @Override
                             public boolean handlePageException(
                                     Integer pageNo, Integer pageSize, Exception e) {
-                                log.warn(
-                                        "分页查询异常：页码[{}]，页大小[{}]，异常信息：{}",
-                                        pageNo,
-                                        pageSize,
-                                        e.getMessage());
+                                log.warn("分页查询失败：页码[{}]，页大小[{}]，错误类型：{}",
+                                        pageNo, pageSize, e.getClass().getSimpleName());
+                                if (requestParams.getGeometryMode() != MvtGeometryMode.ORIGINAL) {
+                                    Throwable cause = e;
+                                    while (cause.getCause() != null && !(cause instanceof MvtGeometryException)) {
+                                        cause = cause.getCause();
+                                    }
+                                    pageFailure.compareAndSet(null, cause instanceof MvtGeometryException
+                                            ? (MvtGeometryException) cause : new IllegalStateException("数据分页查询失败"));
+                                    return false;
+                                }
+                                // 旧 ORIGINAL 保留跳过失败页的既有策略；新派生服务不得假装完整成功。
                                 return true;
                             }
 
@@ -407,11 +490,15 @@ public abstract class AbstractVectorTileExecutor extends AbstractITileExecutor {
                                 return girAdvOneRows
                                         .stream()
                                         .parallel()
+                                        .map(AbstractVectorTileExecutor::copyFeature)
                                         .peek(featuresTransform)
                                         .collect(Collectors.toList());
                             }
                         });
         pageActuatorOpt.execute();
+        if (pageFailure.get() != null) {
+            throw pageFailure.get();
+        }
 
         return pageActuatorOpt.getFinalDataList();
     }

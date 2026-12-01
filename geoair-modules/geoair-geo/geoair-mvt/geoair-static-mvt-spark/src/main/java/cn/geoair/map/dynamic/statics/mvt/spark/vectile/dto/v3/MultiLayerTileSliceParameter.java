@@ -161,7 +161,8 @@ public class MultiLayerTileSliceParameter implements Serializable {
     public MultiLayerTileSliceParameter copy() {
         MultiLayerTileSliceParameter copy = new MultiLayerTileSliceParameter();
         BeanUtil.copyProperties(this, copy);
-        copy.clearLayers();
+        // BeanUtil 复制后的列表仍指向源对象，直接 clear 会清空调用方任务。
+        copy.setLayers(new ArrayList<>());
         List<MvtLayerSliceParameter> originLayers = getLayers();
         if (GutilObject.isNotEmpty(originLayers)) {
             for (MvtLayerSliceParameter originLayer : originLayers) {

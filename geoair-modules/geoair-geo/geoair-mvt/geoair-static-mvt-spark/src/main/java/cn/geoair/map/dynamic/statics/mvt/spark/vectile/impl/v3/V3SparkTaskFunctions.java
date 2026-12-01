@@ -3,10 +3,15 @@ package cn.geoair.map.dynamic.statics.mvt.spark.vectile.impl.v3;
 import cn.geoair.map.dynamic.adv.query.result.GirAdvOneRow;
 import cn.geoair.map.dynamic.statics.mvt.spark.vectile.dto.TileSliceParameter;
 import cn.geoair.map.dynamic.statics.mvt.spark.vectile.dto.v3.MvtLayerSliceParameter;
+import cn.geoair.map.dynamic.statics.mvt.spark.vectile.dto.v3.MvtLayerGeometryMode;
 import cn.geoair.map.dynamic.statics.mvt.spark.vectile.utils.VectorTileCommonUtils;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryException;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryMode;
 import org.apache.spark.api.java.function.Function2;
 import org.apache.spark.api.java.function.PairFlatMapFunction;
 import scala.Tuple2;
+import org.apache.spark.util.LongAccumulator;
+import org.locationtech.jts.geom.Geometry;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -83,21 +88,70 @@ final class V3SparkTaskFunctions {
             implements org.apache.spark.api.java.function.Function<GirAdvOneRow, GirAdvOneRow> {
         private static final long serialVersionUID = 1L;
         private final TileSliceParameter parameter;
+        private final MvtLayerGeometryMode geometryMode;
+        private final LongAccumulator emptyGeometryFeatures;
+        private final LongAccumulator rejectedGeometryFeatures;
+        private final LongAccumulator geometryFailures;
 
         TransformFeatureFunction(TileSliceParameter parameter) {
+            this(parameter, MvtLayerGeometryMode.ORIGINAL, null, null, null);
+        }
+
+        TransformFeatureFunction(TileSliceParameter parameter, MvtLayerGeometryMode geometryMode,
+                LongAccumulator emptyGeometryFeatures, LongAccumulator rejectedGeometryFeatures,
+                LongAccumulator geometryFailures) {
             this.parameter = parameter;
+            this.geometryMode = geometryMode;
+            this.emptyGeometryFeatures = emptyGeometryFeatures;
+            this.rejectedGeometryFeatures = rejectedGeometryFeatures;
+            this.geometryFailures = geometryFailures;
         }
 
         @Override
         public GirAdvOneRow call(GirAdvOneRow row) {
-            // 这里不写统计去重键：V3 没有统计阶段（StatisticUtils 只被 V1/V2 调用），
-            // 写进去没人消费，只会被"未配置字段白名单=全字段输出"的多图层编码器
-            // 当成普通属性写进 PBF（一块 8000 要素的瓦片里它占掉绝大部分体积）。
-            return VectorTileCommonUtils.transformSingleFeature(row, parameter);
+            try {
+                GirAdvOneRow prepared = V3GeometryPreparation.prepare(row, parameter, geometryMode);
+                if (prepared == null) {
+                    Geometry source = row == null ? null : row.getGeometry(parameter.getGeomFieldName());
+                    MvtLayerGeometryMode mode = V3GeometryPreparation.effectiveMode(geometryMode);
+                    boolean rejected = (mode == MvtLayerGeometryMode.ORIGINAL
+                            || mode == MvtLayerGeometryMode.CENTROID)
+                            && source != null && !source.isEmpty() && !source.isValid();
+                    LongAccumulator count = rejected ? rejectedGeometryFeatures : emptyGeometryFeatures;
+                    if (count != null) {
+                        count.add(1L);
+                    }
+                }
+                return prepared;
+            } catch (RuntimeException e) {
+                if (e instanceof MvtGeometryException) {
+                    throw e;
+                }
+                MvtLayerGeometryMode mode = V3GeometryPreparation.effectiveMode(geometryMode);
+                throw new MvtGeometryException(MvtGeometryMode.valueOf(mode.name()),
+                        "几何读取或转换异常（" + e.getClass().getSimpleName() + "）");
+            }
         }
     }
 
     static TransformFeatureFunction newTransformFunction(TileSliceParameter parameter) {
         return new TransformFeatureFunction(parameter);
+    }
+
+    static TransformFeatureFunction newTransformFunction(TileSliceParameter parameter,
+            MvtLayerGeometryMode mode) {
+        return new TransformFeatureFunction(parameter, mode, null, null, null);
+    }
+
+    static TransformFeatureFunction newTransformFunction(TileSliceParameter parameter,
+            MvtLayerGeometryMode mode, LongAccumulator emptyGeometryFeatures) {
+        return new TransformFeatureFunction(parameter, mode, emptyGeometryFeatures, null, null);
+    }
+
+    static TransformFeatureFunction newTransformFunction(TileSliceParameter parameter,
+            MvtLayerGeometryMode mode, LongAccumulator emptyGeometryFeatures,
+            LongAccumulator rejectedGeometryFeatures, LongAccumulator geometryFailures) {
+        return new TransformFeatureFunction(parameter, mode, emptyGeometryFeatures,
+                rejectedGeometryFeatures, geometryFailures);
     }
 }

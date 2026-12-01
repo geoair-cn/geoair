@@ -66,7 +66,7 @@ public class VectorTileV2Servlet extends TileCommonServlet {
             if (parsed == null) {
                 return TileResponse.notFound()
                         .setHttpCode(HttpServletResponse.SC_NOT_FOUND)
-                        .setErrorMessage("Invalid vector tile URI: " + requestUri);
+                        .setErrorMessage("矢量瓦片 URI 无效");
             }
             Map<String, String> queryParams = parseQueryParams(parsed.query);
             if ("real".equals(parsed.mode)) {
@@ -74,8 +74,8 @@ public class VectorTileV2Servlet extends TileCommonServlet {
             }
             return getDebugTileResponse(parsed, queryParams, re);
         } catch (Exception e) {
-            log.error("解析矢量瓦片 URI 失败: {}", requestUri, e);
-            return TileResponse.error("Failed to parse vector tile URI: " + e.getMessage());
+            log.error("解析矢量瓦片 URI 失败，错误类型：{}", e.getClass().getSimpleName());
+            return TileResponse.error("矢量瓦片参数无效，请检查编码、坐标及几何输出模式");
         }
     }
 
