@@ -10,8 +10,10 @@ import cn.geoair.map.tile.forge.core.caches.CacheProvider;
 import cn.geoair.map.tile.forge.core.caches.NoOpCacheProvider;
 import cn.geoair.map.tile.forge.core.model.GirLayerConfigContext;
 import cn.hutool.core.collection.ListUtil;
- 
-
+import org.postgresql.PGConnection;
+import java.io.IOException;
+import java.io.StringReader;
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -34,16 +36,39 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
     }
 
     public PostgreSQLLayerPerFileDao(IAdvExecutor iAdvExecutor, String dataId) {
+        this(iAdvExecutor, dataId, true);
+    }
+
+    private PostgreSQLLayerPerFileDao(IAdvExecutor iAdvExecutor, String dataId, boolean initialize) {
         if (dataId == null || !dataId.matches("[a-zA-Z0-9_]+"))
             throw new IllegalArgumentException("归档数据标识只能包含字母、数字和下划线");
         this.dataId = dataId;
         this.iAdvExecutor = iAdvExecutor;
         this.layerCacheTableName = "tile_central_directory_" + dataId;
         try {
-            init();
+            if (initialize) init();
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * 访问已由调用方准备完成的目录，不执行DDL、字段检查或缓存状态初始化。
+     * 每个事务使用自己的执行器；本对象不持有、更不跨事务复用数据库连接。
+     */
+    public static PostgreSQLLayerPerFileDao openExisting(IAdvExecutor executor, String dataId) {
+        return new PostgreSQLLayerPerFileDao(executor, dataId, false);
+    }
+
+    /**
+     * 准备全量构建工作表。新表暂不维护三个查询索引，完成全量写入后必须调用
+     * completeQueryIndexes，再标记完成。已经存在的表和索引保持原状，不影响在线表。
+     */
+    public static PostgreSQLLayerPerFileDao prepareForBulkLoad(IAdvExecutor executor, String dataId) throws SQLException {
+        PostgreSQLLayerPerFileDao directory = openExisting(executor, dataId);
+        directory.createLayerTableIfNotExists(false);
+        directory.initCacheStatus();
+        return directory;
     }
 
     public void init() throws SQLException {
@@ -52,6 +77,10 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
     }
 
     private void createLayerTableIfNotExists() throws SQLException {
+        createLayerTableIfNotExists(true);
+    }
+
+    private void createLayerTableIfNotExists(boolean createIndexes) throws SQLException {
         if (iAdvExecutor.dIsTableExists(layerCacheTableName)) {
             if (iAdvExecutor.dGetColumnsByTable(layerCacheTableName).getDataFieldList().stream()
                     .noneMatch(field -> "crc32".equalsIgnoreCase(field.getColumnName()))) {
@@ -79,6 +108,12 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
                         "file_name TEXT" +
                         ")", layerCacheTableName);
 
+        iAdvExecutor.dExecuteDDL(createTableSql, layerCacheTableName, "创建图层缓存表");
+        if (createIndexes) completeQueryIndexes();
+    }
+
+    /** 全量写入成功后补齐与普通XYZ目录相同的查询索引，失败时不能启用目录。 */
+    public void completeQueryIndexes() throws SQLException {
         String createIndexSql = String.format(
                 "CREATE INDEX IF NOT EXISTS idx_%s_xyz_path ON %s(xyz_path);" +
                         "CREATE INDEX IF NOT EXISTS idx_%s_xyz ON %s(x,y,z);" +
@@ -87,7 +122,6 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
                 dataId, layerCacheTableName,
                 dataId, layerCacheTableName);
 
-        iAdvExecutor.dExecuteDDL(createTableSql, layerCacheTableName, "创建图层缓存表");
         iAdvExecutor.dExecuteDDL(createIndexSql, layerCacheTableName + "_index", "创建索引");
     }
 
@@ -224,6 +258,80 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
         log.info("图层{}批量插入{}条缓存数据成功", dataId, entries.size());
     }
 
+    /**
+     * 使用PostgreSQL COPY写入调用方提供的有界批次，字段及空值与batchInsert完全相同。
+     * 已有事务由调用方提交或回滚；独立调用时本方法管理事务，不会提前提交外部工作。
+     */
+    public void batchInsertCopy(List<TileCentralDirectoryModel> entries) throws SQLException {
+        if (entries == null || entries.isEmpty()) return;
+        StringBuilder records = new StringBuilder(entries.size() * 192);
+        for (TileCentralDirectoryModel entry : entries) {
+            appendCopyField(records, entry.getLocalHeaderOffset());
+            appendCopyField(records, entry.getDataOffset());
+            appendCopyField(records, entry.getCompressionMethod());
+            appendCopyField(records, entry.getCompressedSize());
+            appendCopyField(records, entry.getUncompressedSize());
+            appendCopyField(records, entry.getName());
+            appendCopyField(records, entry.getEntrySize());
+            appendCopyField(records, entry.isDirectoryIs());
+            appendCopyField(records, entry.getXyzPath());
+            appendCopyField(records, entry.getX());
+            appendCopyField(records, entry.getY());
+            appendCopyField(records, entry.getZ());
+            appendCopyField(records, entry.getFileName());
+            appendCopyField(records, entry.getCrc32());
+            records.setCharAt(records.length() - 1, '\n');
+        }
+        Connection connection = iAdvExecutor.getConnection();
+        boolean manageTransaction = false;
+        Throwable failure = null;
+        try {
+            manageTransaction = connection.getAutoCommit();
+            if (manageTransaction) connection.setAutoCommit(false);
+            PGConnection postgres = connection.unwrap(PGConnection.class);
+            String sql = "COPY " + iAdvExecutor.tbGetTableNameWithSchema(layerCacheTableName)
+                    + " (local_header_offset,data_offset,compression_method,compressed_size,uncompressed_size,"
+                    + "name,entry_size,directory_is,xyz_path,x,y,z,file_name,crc32) FROM STDIN";
+            long written = postgres.getCopyAPI().copyIn(sql, new StringReader(records.toString()));
+            if (written != entries.size()) throw new SQLException("归档COPY写入数量与批次不一致");
+            if (manageTransaction) connection.commit();
+        } catch (SQLException | IOException | RuntimeException | Error error) {
+            failure = error;
+            if (manageTransaction) try { connection.rollback(); } catch (SQLException rollback) { error.addSuppressed(rollback); }
+            if (error instanceof SQLException) throw (SQLException) error;
+            if (error instanceof RuntimeException) throw (RuntimeException) error;
+            if (error instanceof Error) throw (Error) error;
+            throw new SQLException("归档COPY写入失败", error);
+        } finally {
+            try {
+                if (manageTransaction) connection.setAutoCommit(true);
+            } catch (SQLException restore) {
+                if (failure != null) failure.addSuppressed(restore); else throw restore;
+            } finally {
+                iAdvExecutor.connectionClose(connection);
+            }
+        }
+    }
+
+    /** COPY文本格式必须区分SQL空值和字面量反斜杠N，并保留文件名中的分隔字符。 */
+    private static void appendCopyField(StringBuilder records, Object value) {
+        if (value == null) records.append("\\N");
+        else {
+            String text = value.toString();
+            for (int i = 0; i < text.length(); i++) {
+                char character = text.charAt(i);
+                switch (character) {
+                    case '\\': records.append("\\\\"); break;
+                    case '\t': records.append("\\t"); break;
+                    case '\n': records.append("\\n"); break;
+                    case '\r': records.append("\\r"); break;
+                    default: records.append(character);
+                }
+            }
+        }
+        records.append('\t');
+    }
+
     public TileCentralDirectoryModel findByXyzPath(String xyzPath) throws SQLException {
 
         String sql = String.format("SELECT * FROM %s WHERE xyz_path = #{xyzPath}", layerCacheTableName);
@@ -303,6 +411,7 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
     @Override
     public void doPreCacheEnd() {
         try {
+            completeQueryIndexes();
             CacheProvider cacheProvider = getCacheProvider();
             String cacheKey = "postgresql_cache_" + dataId;
             cacheProvider.put(cacheKey, "CACHED".getBytes(), -1);
