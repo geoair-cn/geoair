@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.List;
 
 /** 单个样本瓦片中的内部图层，不代表整个瓦片集的完整字段列表。 */
 @Data
@@ -25,4 +26,6 @@ public class MvtLayerMetadata {
     private Set<String> geometryTypes = new LinkedHashSet<>();
     @GaModelField(text = "样本图层要素数")
     private long featureCount;
+    @GaModelField(text = "实际几何局部坐标四至，依次为最小X、最小Y、最大X、最大Y；空图层无范围")
+    private List<Long> geometryBounds;
 }

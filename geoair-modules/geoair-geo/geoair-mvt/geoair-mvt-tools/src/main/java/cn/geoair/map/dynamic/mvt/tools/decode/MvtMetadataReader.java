@@ -7,6 +7,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -175,6 +176,13 @@ public final class MvtMetadataReader {
         }
         if (pendingKey != null) throw new IOException("MVT属性索引不是成对的键和值");
         geometry.finish();
+        List<Long> bounds = geometry.bounds();
+        if (bounds != null) {
+            List<Long> previous = layer.getGeometryBounds();
+            layer.setGeometryBounds(previous == null ? bounds : Arrays.asList(
+                    Math.min(previous.get(0), bounds.get(0)), Math.min(previous.get(1), bounds.get(1)),
+                    Math.max(previous.get(2), bounds.get(2)), Math.max(previous.get(3), bounds.get(3))));
+        }
     }
 
     private void attribute(MvtLayerMetadata layer, List<String> keys, List<String> values,
