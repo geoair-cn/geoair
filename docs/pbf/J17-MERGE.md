@@ -2,6 +2,8 @@
 
 日期：2026-12-01。目标为 `geoair-j17/geoair-framework` 的 `feature/J17-dev`，合并前提交为 `824af03c`。
 
+2026-12-02 新增的 PostgreSQL 批量接口及 `geometryBounds` 合并记录见 [12 月 2 日补充记录](J17-MERGE-20261202.md)。本页保留 12 月 1 日验证结果。
+
 ## 合并范围
 
 本次完整合入远端 `feature/J8-dev` 新增的六个提交，保留原 Git 提交历史：
