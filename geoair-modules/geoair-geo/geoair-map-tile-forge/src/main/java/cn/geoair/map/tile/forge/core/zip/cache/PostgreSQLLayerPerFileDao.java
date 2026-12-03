@@ -394,13 +394,11 @@ public class PostgreSQLLayerPerFileDao implements LayerPerFileDao, AutoCloseable
     public void doPreCacheStart() {
         try {
             getCacheProvider().evict("postgresql_cache_" + dataId);
-            // 状态和旧行同事务重置；重复重建只覆盖当前索引，不追加旧记录。
-            iAdvExecutor.tx(() -> {
-                iAdvExecutor.bUpdateBySql("UPDATE " + CACHE_STATUS_TABLE
-                                + " SET cache_status=#{status},cache_time=NULL,cache_size=0,last_update=CURRENT_TIMESTAMP WHERE layer_name=#{dataId}",
-                        SqlParamMap.of().addOne("status", CacheStatus.CACHING.name()).addOne("dataId", dataId));
-                iAdvExecutor.bUpdateBySql("DELETE FROM " + layerCacheTableName, SqlParamMap.of());
-            });
+            // 先标记构建中再清理旧行；不额外开启事务，避免延迟连接恢复未知隔离级别。
+            iAdvExecutor.bUpdateBySql("UPDATE " + CACHE_STATUS_TABLE
+                            + " SET cache_status=#{status},cache_time=NULL,cache_size=0,last_update=CURRENT_TIMESTAMP WHERE layer_name=#{dataId}",
+                    SqlParamMap.of().addOne("status", CacheStatus.CACHING.name()).addOne("dataId", dataId));
+            iAdvExecutor.bUpdateBySql("DELETE FROM " + layerCacheTableName, SqlParamMap.of());
             log.info("图层{}缓存开始", dataId);
         } catch (Exception e) {
             log.error("图层{}缓存启动失败", dataId, e);
