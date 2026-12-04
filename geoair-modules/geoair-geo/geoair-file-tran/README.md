@@ -58,7 +58,7 @@ GeoTransferResult result = GeoTransferEngine.create().execute(new GeoTransferReq
 
 ## 数据库注意事项
 
-- PostGIS、Oracle Spatial、MySQL 8 都通过 `geoair-jdbc-url` 统一解析 JDBC URL，业务代码不再自行拆分主机、端口和库名。
+- PostGIS、Oracle Spatial、MySQL 8 都通过 `geoair-tools` 的 JDBC URL 工具统一解析 JDBC URL，业务代码不再自行拆分主机、端口和库名。
 - Oracle 的 `schema` 通常对应数据库用户；请为目标用户授予建表、建索引及空间元数据相关权限。
 - MySQL 适配器按 MySQL 8 的 JDBC 驱动和 Spatial 行为实现，表建议使用 InnoDB，并为稳定排序字段建立索引。
 - V2 写入端通过 `GirAdvQuery` 处理数据库方言的几何 DDL 和几何参数，不应再手工拼接几何 SQL。
