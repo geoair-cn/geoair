@@ -37,13 +37,10 @@
   <modules>
     <module>geoair-file-core</module>
     <module>geoair-file-jdbc</module>
-    <module>geoair-file-csv</module>
-    <module>geoair-file-geojson</module>
+    <module>geoair-file-formats</module>
     <module>geoair-file-postgis</module>
     <module>geoair-file-oracle</module>
     <module>geoair-file-mysql</module>
-    <module>geoair-file-shp</module>
-    <module>geoair-file-test</module>
   </modules>
 
   <scm>
@@ -67,17 +64,12 @@
       </dependency>
       <dependency>
         <groupId>cn.geoair.devkit</groupId>
-        <artifactId>geoair-file-csv</artifactId>
+        <artifactId>geoair-file-formats</artifactId>
         <version>${geoair.version}</version>
       </dependency>
       <dependency>
         <groupId>cn.geoair.devkit</groupId>
         <artifactId>geoair-file-jdbc</artifactId>
-        <version>${geoair.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>cn.geoair.devkit</groupId>
-        <artifactId>geoair-file-geojson</artifactId>
         <version>${geoair.version}</version>
       </dependency>
       <dependency>
@@ -106,6 +98,12 @@
   </build>
 
   <profiles>
+    <profile>
+      <id>file-examples</id>
+      <modules>
+        <module>geoair-file-test</module>
+      </modules>
+    </profile>
     <profile>
       <!--      未开发完成，不发布到公网仓库-->
       <id>central</id>

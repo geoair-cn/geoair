@@ -104,11 +104,6 @@
 
       <dependency>
         <groupId>cn.geoair.devkit</groupId>
-        <artifactId>geoair-db-service-core</artifactId>
-        <version>${geoair.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>cn.geoair.devkit</groupId>
         <artifactId>geoair-db-service-spring-boot-starter</artifactId>
         <version>${geoair.version}</version>
       </dependency>

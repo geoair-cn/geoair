@@ -43,7 +43,7 @@
 
         <dependency>
             <groupId>cn.geoair.devkit</groupId>
-            <artifactId>geoair-jdbc-url</artifactId>
+            <artifactId>geoair-tools</artifactId>
             <version>${geoair.version}</version>
         </dependency>
 

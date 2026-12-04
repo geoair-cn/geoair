@@ -4,9 +4,9 @@
   <modelVersion>4.0.0</modelVersion>
   <parent>
     <groupId>cn.geoair.devkit</groupId>
-    <artifactId>geoair-orm</artifactId>
+    <artifactId>geoair-standard</artifactId>
     <version>J17-dev-SNAPSHOT</version>
-    <relativePath>../pom.xml</relativePath>
+    <relativePath>../../pom.xml</relativePath>
   </parent>
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-orm-mybatis-plus</artifactId>
