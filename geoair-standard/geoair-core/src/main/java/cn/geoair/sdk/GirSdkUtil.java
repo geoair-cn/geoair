@@ -90,7 +90,7 @@ public class GirSdkUtil {
 	}
 
 	public static String post(String urlStr, GiRequestBody giRequestBody) throws Exception {
-		return GirSdkTransport.post(urlStr, giRequestBody, CharsetName);
+		return GirSdkTransport.post(urlStr, giRequestBody, CharsetName, GirSdkUtil::parseError);
 	}
 
 	public static <T> T getUrlEncode(String urlStr, Map<String, Object> data, Class<T> clazz, Type type)
@@ -100,23 +100,11 @@ public class GirSdkUtil {
 	}
 
 	public static String get(String urlStr, Map<String, Object> data) throws Exception {
-		return GirSdkTransport.get(urlStr, data, CharsetName);
-	}
-
-	static void logTransportUrl(Long timeStamp, String method, String url) {
-		log.debug("[" + timeStamp + "]SDK " + method + " URL:" + url);
-	}
-
-	static void logTransportResult(Long timeStamp, String method, String resString) {
-		log.debug("[" + timeStamp + "]SDK " + method + " RESULT:" + resString);
+		return GirSdkTransport.get(urlStr, data, CharsetName, GirSdkUtil::parseError);
 	}
 
 	static void logParserError(Exception ex) {
 		log.error(ex);
-	}
-
-	static void logIgnoreSslWarning(String urlHostName, String peerHost) {
-		log.warn("Warning: URL Host: " + urlHostName + " vs. " + peerHost);
 	}
 
 	public static void validate(HttpServletRequest request) throws Exception {

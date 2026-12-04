@@ -1,5 +1,7 @@
 package cn.geoair.sdk;
 
+import cn.geoair.base.log.GiLogger;
+import cn.geoair.base.log.GirLoggerFactory;
 import java.nio.charset.Charset;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
@@ -14,6 +16,7 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
 final class GirSdkSupport {
+    static final GiLogger LOG = GirLoggerFactory.getLogger("cn.geoair.sdk.GirSdkUtil");
 
     private GirSdkSupport() {}
 
@@ -44,7 +47,7 @@ final class GirSdkSupport {
     static void ignoreSsl() {
         HostnameVerifier hv = new HostnameVerifier() {
             public boolean verify(String urlHostName, SSLSession session) {
-                GirSdkUtil.logIgnoreSslWarning(urlHostName, session.getPeerHost());
+                LOG.warn("Warning: URL Host: " + urlHostName + " vs. " + session.getPeerHost());
                 return true;
             }
         };

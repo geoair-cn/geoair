@@ -9,6 +9,7 @@ import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import cn.geoair.sdk.GirSdkProfileConfig.ProfileEnum;
 import cn.geoair.sdk.body.GiRequestBody;
@@ -17,7 +18,8 @@ final class GirSdkTransport {
 
     private GirSdkTransport() {}
 
-    static String post(String urlStr, GiRequestBody giRequestBody, Charset charsetName)
+    static String post(
+            String urlStr, GiRequestBody giRequestBody, Charset charsetName, Consumer<String> parseError)
             throws Exception {
 
         Long timeStamp = Long.valueOf(System.currentTimeMillis());
@@ -47,7 +49,7 @@ final class GirSdkTransport {
         if (conn.getResponseCode() != 200) {
             BufferedReader br = new BufferedReader(new InputStreamReader(conn.getErrorStream(), charsetName));
             try {
-                GirSdkUtil.parseError(readBody(br));
+                parseError.accept(readBody(br));
             } finally {
                 br.close();
                 conn.disconnect();
@@ -57,7 +59,7 @@ final class GirSdkTransport {
         BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), charsetName));
         try {
             String resString = readBody(br);
-            GirSdkUtil.logTransportResult(timeStamp, "POST", resString);
+            GirSdkSupport.LOG.debug("[" + timeStamp + "]SDK POST RESULT:" + resString);
             return resString;
         } finally {
             br.close();
@@ -65,7 +67,9 @@ final class GirSdkTransport {
         }
     }
 
-    static String get(String urlStr, Map<String, Object> data, Charset charsetName) throws Exception {
+    static String get(
+            String urlStr, Map<String, Object> data, Charset charsetName, Consumer<String> parseError)
+            throws Exception {
 
         String newUrl = urlStr;
 
@@ -83,7 +87,7 @@ final class GirSdkTransport {
         // if ("https".equalsIgnoreCase(url.getProtocol())) {
         // ignoreSsl();
         // }
-        GirSdkUtil.logTransportUrl(timeStamp, "GET", newUrl);
+        GirSdkSupport.LOG.debug("[" + timeStamp + "]SDK GET URL:" + newUrl);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn = setHeaders(conn);
         conn.connect();
@@ -91,7 +95,7 @@ final class GirSdkTransport {
         if (conn.getResponseCode() != 200) {
             BufferedReader br = new BufferedReader(new InputStreamReader(conn.getErrorStream(), charsetName));
             try {
-                GirSdkUtil.parseError(readBody(br));
+                parseError.accept(readBody(br));
             } finally {
                 br.close();
                 conn.disconnect();
@@ -101,7 +105,7 @@ final class GirSdkTransport {
         BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), charsetName));
         try {
             String resString = readBody(br);
-            GirSdkUtil.logTransportResult(timeStamp, "GET", resString);
+            GirSdkSupport.LOG.debug("[" + timeStamp + "]SDK GET RESULT:" + resString);
             return resString;
         } finally {
             br.close();
