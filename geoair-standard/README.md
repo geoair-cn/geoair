@@ -62,8 +62,7 @@ geoair-standard/
 │   ├── geoair-orm-mybatis/  MyBatis 实现
 │   ├── geoair-orm-mybatis-plus/ MyBatis-Plus 实现
 │   ├── geoair-orm-mybatis-tk/  TK Mapper 实现
-│   ├── geoair-orm-springjpa/   Spring Data JPA 实现
-│   └── geoair-orm-base/     基础模块
+│   └── geoair-orm-springjpa/   Spring Data JPA 实现
 │
 ├── geoair-sdk/          ← SDK 统一输出
 └── geoair-tools/        ← 底层工具库

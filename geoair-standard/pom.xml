@@ -42,7 +42,11 @@
     <module>geoair-base</module>
     <module>geoair-web</module>
     <module>geoair-core</module>
-    <module>geoair-orm</module>
+    <module>geoair-orm/geoair-orm-mybatis</module>
+    <module>geoair-orm/geoair-orm-mybatis-tk</module>
+    <module>geoair-orm/geoair-orm-mybatis-plus</module>
+    <module>geoair-orm/geoair-orm-springjpa</module>
+    <module>geoair-orm/geoair-orm-spi</module>
     <module>geoair-sdk</module>
 
   </modules>
@@ -102,11 +106,6 @@
       <dependency>
         <groupId>cn.geoair.devkit</groupId>
         <artifactId>geoair-orm-mybatis</artifactId>
-        <version>${geoair.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>cn.geoair.devkit</groupId>
-        <artifactId>geoair-orm-base</artifactId>
         <version>${geoair.version}</version>
       </dependency>
       <dependency>

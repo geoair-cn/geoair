@@ -8,18 +8,14 @@ GeoAir ORM 模块提供了多种 ORM 框架的集成，为数据持久化提供�
 
 ```
 goair-orm/
-├── geoair-orm-base/         # ORM 基础模块
 ├── geoair-orm-mybatis/      # MyBatis 集成模块
-├── geoair-orm-mybatis-tk/   # MyBatis-Plus 集成模块
+├── geoair-orm-mybatis-tk/   # TK Mapper 集成模块
+├── geoair-orm-mybatis-plus/ # MyBatis-Plus 集成模块
 ├── geoair-orm-springjpa/    # Spring JPA 集成模块
 └── geoair-orm-spi/          # ORM SPI 模块
 ```
 
 ## 模块说明
-
-### 1. geoair-orm-base
-
-ORM 基础模块，提供了 ORM 框架的基础接口和工具。
 
 ### 2. geoair-orm-mybatis
 
@@ -50,7 +46,6 @@ MyBatis-Plus 集成模块，提供了 MyBatis-Plus 框架的集成，包含以�
 ## 工程结构
 
 MyBatis-Plus 集成模块，提供了 MyBatis-Plus 框架的集成，包含以下功能：
-*  geoair-orm-base  可以在该工程下添加持久层的公共工具和封装实现。
 
 - **impls**：提供了各种 Mapper 实现
   - `PlusDeleteMapper`：删除操作 Mapper
@@ -130,8 +125,7 @@ public void test() {
 
 ## 依赖关系
 
-- **geoair-orm** 依赖于 **geoair-base**
-- 各个子模块之间相互独立，可以根据需要单独引入
+- ORM 子模块由 geoair-standard 直接聚合。TK Mapper 和 MyBatis-Plus 共用 geoair-orm-mybatis。
 
 ## 版本历史
 
