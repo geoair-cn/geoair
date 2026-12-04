@@ -58,7 +58,6 @@ geoair-standard/
 │       └── enums/           HTTP 方法枚举
 │
 ├── geoair-orm/          ← ORM 集成
-│   ├── geoair-orm-spi/      抽象层（EntityResolve/Example/EntityHelper）
 │   ├── geoair-orm-mybatis/  MyBatis 实现
 │   ├── geoair-orm-mybatis-plus/ MyBatis-Plus 实现
 │   ├── geoair-orm-mybatis-tk/  TK Mapper 实现

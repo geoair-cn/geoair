@@ -11,8 +11,7 @@ goair-orm/
 ├── geoair-orm-mybatis/      # MyBatis 集成模块
 ├── geoair-orm-mybatis-tk/   # TK Mapper 集成模块
 ├── geoair-orm-mybatis-plus/ # MyBatis-Plus 集成模块
-├── geoair-orm-springjpa/    # Spring JPA 集成模块
-└── geoair-orm-spi/          # ORM SPI 模块
+└── geoair-orm-springjpa/    # Spring JPA 集成及 ORM SPI
 ```
 
 ## 模块说明
@@ -62,12 +61,8 @@ MyBatis-Plus 集成模块，提供了 MyBatis-Plus 框架的集成，包含以�
 ### 5. geoair-orm-springjpa
 *  geoair-mybatis-plus    使用mybatis + mybatisplus
 
-Spring JPA 集成模块，提供了 Spring JPA 框架的集成。
+Spring JPA 集成模块同时包含 ORM SPI 的公开类。原来直接依赖 geoair-orm-spi 的工程可改为依赖 geoair-orm-springjpa。
 *  geoair-mybatis-tk    使用mybatis + tkMapper
-
-### 6. geoair-orm-spi
-
-ORM SPI 模块，提供了 ORM 框架的 SPI 接口。
 
 ## 快速开始
 

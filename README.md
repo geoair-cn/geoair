@@ -34,7 +34,7 @@ geoair-framework (根 POM, J8-dev-SNAPSHOT)
 │   ├── geoair-base/                     接口/抽象层（Gi* 接口）
 │   ├── geoair-core/                     SPI 实现层（Spring 适配）
 │   ├── geoair-web/                      Web 公共组件（会话/权限/日志/MIME）
-│   ├── geoair-orm/                      ORM 抽象（5 种实现）
+│   ├── geoair-orm/                      ORM 适配与持久层接口
 │   ├── geoair-sdk/                      SDK 统一输出
 │   └── geoair-tools/                    通用工具集
 │
@@ -149,7 +149,6 @@ geoair-framework
 | `geoair-orm-mybatis-plus` | MyBatis-Plus | 增强工具、Lambda 查询 |
 | `geoair-orm-mybatis-tk` | 通用 Mapper | 单表 CRUD 简化 |
 | `geoair-orm-springjpa` | Spring Data JPA | JPA 规范实现 |
-| `geoair-orm-spi` | SPI 抽象层 | 框架扩展点 |
 
 ### 2. GIS 地理空间处理 (`geoair-geo`)
 
