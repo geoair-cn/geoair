@@ -10,16 +10,20 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CsvGeoFileRoundTripTest {
 
+    @TempDir
+    Path temporaryDirectory;
+
     @Test
     void lonLatCsvCanRoundTrip() throws Exception {
-        Path input = Files.createTempFile("geoair-csv-in", ".csv");
-        Path output = Files.createTempFile("geoair-csv-out", ".csv");
+        Path input = Files.createTempFile(temporaryDirectory, "geoair-csv-in", ".csv");
+        Path output = Files.createTempFile(temporaryDirectory, "geoair-csv-out", ".csv");
         Files.write(input, ("name,lon,lat\nA,120.1,30.2\nB,121.3,31.4\n").getBytes(StandardCharsets.UTF_8));
 
         CsvLinkInfo readInfo = new CsvLinkInfo()
@@ -48,8 +52,8 @@ class CsvGeoFileRoundTripTest {
 
     @Test
     void wktCsvCanRoundTrip() throws Exception {
-        Path input = Files.createTempFile("geoair-csv-wkt-in", ".csv");
-        Path output = Files.createTempFile("geoair-csv-wkt-out", ".csv");
+        Path input = Files.createTempFile(temporaryDirectory, "geoair-csv-wkt-in", ".csv");
+        Path output = Files.createTempFile(temporaryDirectory, "geoair-csv-wkt-out", ".csv");
         Files.write(
                 input,
                 ("name,wkt\nA,\"POINT (120.1 30.2)\"\nB,\"LINESTRING (120 30,121 31)\"\n")

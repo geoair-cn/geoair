@@ -33,6 +33,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -260,7 +261,7 @@ public class GirGeoJSONReader implements AutoCloseable {
      * Pares and returns a single feature out of a GeoJSON document
      */
     public static SimpleFeature parseFeature(String json) throws JsonParseException, IOException {
-        try (JsonParser lParser = factory.createParser(new ByteArrayInputStream(json.getBytes()))) {
+        try (JsonParser lParser = factory.createParser(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)))) {
             ObjectMapper mapper = ObjectMapperFactory.getDefaultMapper();
             ObjectNode node = mapper.readTree(lParser);
             try (GirGeoJSONReader reader = new GirGeoJSONReader((InputStream) null)) {
@@ -284,7 +285,7 @@ public class GirGeoJSONReader implements AutoCloseable {
     public static SimpleFeature parseFeature(
             String json, GirGeoJSONReader.IdStrategy idStrategy, String idPrefix, String idFieldName)
             throws JsonParseException, IOException {
-        try (JsonParser lParser = factory.createParser(new ByteArrayInputStream(json.getBytes()))) {
+        try (JsonParser lParser = factory.createParser(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)))) {
             ObjectMapper mapper = ObjectMapperFactory.getDefaultMapper();
             ObjectNode node = mapper.readTree(lParser);
             try (GirGeoJSONReader reader = new GirGeoJSONReader((InputStream) null)) {
@@ -306,7 +307,7 @@ public class GirGeoJSONReader implements AutoCloseable {
      */
     public static SimpleFeatureCollection parseFeatureCollection(String jsonString) {
         try (GirGeoJSONReader reader =
-                     new GirGeoJSONReader(new ByteArrayInputStream(jsonString.getBytes()))) {
+                     new GirGeoJSONReader(new ByteArrayInputStream(jsonString.getBytes(StandardCharsets.UTF_8)))) {
             SimpleFeatureCollection features = (SimpleFeatureCollection) reader.getFeatures();
             return features;
         } catch (IOException e) {
@@ -319,7 +320,7 @@ public class GirGeoJSONReader implements AutoCloseable {
      */
     public static Geometry parseGeometry(String input) {
         try (JsonParser lParser =
-                     factory.createParser(new ByteArrayInputStream(input.getBytes()))) {
+                     factory.createParser(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)))) {
             ObjectMapper mapper = ObjectMapperFactory.getDefaultMapper();
             ObjectNode node = mapper.readTree(lParser);
             Geometry g = GEOM_PARSER.geometryFromJson(node);

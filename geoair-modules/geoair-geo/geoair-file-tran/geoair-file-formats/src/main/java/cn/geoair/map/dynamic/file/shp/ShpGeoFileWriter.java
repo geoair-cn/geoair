@@ -132,12 +132,18 @@ public class ShpGeoFileWriter implements GeoFileWriter {
 
             try (org.geotools.data.FeatureWriter<SimpleFeatureType, SimpleFeature> writer =
                          dataStore.getFeatureWriterAppend(typeName, transaction)) {
+                String geometryName = featureType.getGeometryDescriptor().getLocalName();
                 for (SimpleFeature source : (Iterable<SimpleFeature>) featureCollection) {
                     SimpleFeature target = writer.next();
                     for (Property prop : source.getProperties()) {
                         String name = prop.getName().getLocalPart();
                         Object value = prop.getValue();
-                        target.setAttribute(name, value);
+                        // Shapefile 会把几何列改为 the_geom，使用目标要素的默认几何入口。
+                        if (geometryName.equals(name)) {
+                            target.setDefaultGeometry(value);
+                        } else {
+                            target.setAttribute(name, value);
+                        }
                     }
                     writer.write();
                 }
