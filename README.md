@@ -1,9 +1,9 @@
 # GeoAir Framework
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![JDK](https://img.shields.io/badge/JDK-8+-green.svg)](https://www.oracle.com/java/technologies/downloads/#java8)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7.18-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![GeoTools](https://img.shields.io/badge/GeoTools-28.6.1-orange.svg)](https://geotools.org/)
+[![JDK](https://img.shields.io/badge/JDK-17%2B-green.svg)](https://www.oracle.com/java/technologies/downloads/#java17)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![GeoTools](https://img.shields.io/badge/GeoTools-34.4-orange.svg)](https://geotools.org/)
 
 ## 📖 项目简介
 
@@ -17,8 +17,8 @@ GeoAir Framework 是一个**面向企业级 GIS（地理信息系统）开发的
 geoair-framework (根 POM, J17-dev-SNAPSHOT)
 │
 ├── geoair-dependencies-bom/         ← 依赖版本管理中心（5 个领域 BOM）
-│   ├── geoair-geotools-dependencies/     GeoTools 28.6.1 + JTS 1.19.0
-│   ├── geoair-spring-dependencies/       Spring Boot 2.7.18 + Cloud + Alibaba
+│   ├── geoair-geotools-dependencies/     GeoTools 34.4 + JTS 1.20.0
+│   ├── geoair-spring-dependencies/       Spring Boot 3.5.16 + Cloud + Alibaba
 │   ├── geoair-openapi-dependencies/      Knife4j + SpringDoc + Springfox
 │   ├── geoair-common-dependencies/       第三方基础库
 │   └── geoair-template-dependencies/     预留模块
@@ -87,14 +87,23 @@ geoair-framework
 
 ## 📦 版本历史
 
-| 版本号 | 发布日期 | 核心变更 |
-|--------|----------|----------|
-| `23.1.0` | 2023-08-01 | 初始版本：标准库、GIS 空间处理、动态数据源、瓦片工具 |
-| `23.1.2-M2` | 2026-03-13 | Bug 修复、性能优化、新功能模块 |
-| `J8.1.0-RC2` | 2026-03-15 | 统一 Group ID 为 `cn.geoair.devkit`；新版本号体系 `J8.x.x`；兼容 JDK 11+ |
-| `J17-dev-SNAPSHOT` | 当前开发版 | 持续迭代中 |
+J17 系列沿用早期 `23.x.x` / J8 的共用基础能力，以下按 J17 分支独立记录版本。
 
-> **版本号规则**: `J8` 表示基于 Java 8 开发（兼容 JDK 11+），后跟主版本号、次版本号。旧版 `23.x.x` 建议逐步迁移至 `J8.x.x` 体系。
+| 版本号 / 分支 | 日期 / 状态 | 核心变更 |
+|---------------|-------------|----------|
+| `J17.1.0-SNAPSHOT` | 2026-03-27（开发分支） | 启动 Java 17 系列适配并对齐依赖，不作为稳定发布版列出 |
+| `J17.1.2` | 2026-04-16 | 发布 Java 17 系列版本，同步高级查询、多数据源管理及 ORM 基础能力 |
+| `J17.1.3` | 2026-05-19 | 补齐 Jakarta 基础 API 与 Oracle 驱动适配，补充 S3 GeoTIFF 依赖并修复 Maven 配置 |
+| `J17.1.4` | 2026-06-12 | 新增 GROUP BY / HAVING 和多数据源自动装配，修复 GeoTools 包络依赖，调整 Scala 版本 |
+| `J17.1.5` | 2026-07-24 | 同步 J8 的查询、空间类型处理和瓦片响应改进，完善达梦基础适配 |
+| `J17.1.6` | 2026-08-31 | 升级 GeoTools，补齐 SI 单位依赖，完善 Jakarta 迁移并同步 BOM 与瓦片处理改进 |
+| `J17.1.7` | 2026-09-30 | 调整 Spark 与 GeoTools API 适配，修复 Oracle 大小写问题，同步 J8 的静态切片及归档读取改进 |
+| `J17-dev-SNAPSHOT` | 当前开发版，未发布 | 合并后续瓦片融合、MVT 几何输出、图片格式、原始 PBF 和 ZIP 索引能力，增加 PostgreSQL 批量写入与几何范围统计；同步公开依赖源和达梦空间转换修复 |
+
+日期依据对应 Git 发布提交整理，不使用分支后续维护时间或标签登记时间代替发布日期。
+`feature/J17.1.0` 的 POM 为开发版本；当前已核对的稳定发布分支到 `J17.1.7`，合并 J8 后续功能不等于发布了 `J17.1.8`。
+
+> **版本号规则**：`J17` 系列采用 Java 17 编译目标，正式版本使用 `J17.x.x`，当前开发版本为 `J17-dev-SNAPSHOT`。各模块的运行环境还需符合其依赖要求；当前技术栈以根 POM 的 Java、Spring Boot、GeoTools 版本为准。
 
 ## 🧩 核心功能模块
 

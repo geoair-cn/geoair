@@ -64,7 +64,7 @@ public class GirDMSpatialTran {
     /**
      * 将达梦 Gserialized 字节转换为标准 WKB 字节。
      * <p>
-     * 反射调用 {@code com.dameng.geotools.util.DmGeo2Util.wkbFromGser(byte[], int)}。
+     * 反射调用 {@code com.dameng.geotools.util.DmGeo2Util.wkbFromGser(byte[], String)}。
      *
      * @param gserialized Gserialized 格式字节
      * @return WKB 格式字节，失败返回 null
@@ -72,9 +72,10 @@ public class GirDMSpatialTran {
     private static byte[] gserializedToWkb(byte[] gserialized) {
         try {
             Class<?> utilClass = Class.forName("com.dameng.geotools.util.DmGeo2Util");
-            Method method = utilClass.getMethod("wkbFromGser", byte[].class, int.class);
-            Object ndr = utilClass.getField("NDR").get(null);
-            return (byte[]) method.invoke(null, gserialized, ((Number) ndr).intValue());
+            // 达梦空间工具的字节序常量是字符串，反射签名必须与公开构件一致。
+            Method method = utilClass.getMethod("wkbFromGser", byte[].class, String.class);
+            String ndr = (String) utilClass.getField("NDR").get(null);
+            return (byte[]) method.invoke(null, gserialized, ndr);
         } catch (Exception e) {
             return null;
         }
