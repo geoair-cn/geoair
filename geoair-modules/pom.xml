@@ -41,7 +41,7 @@
     <module>geoair-jdbc-url</module>
     <module>geoair-geo</module>
     <module>geoair-dynamic-ds</module>
-    <module>geoair-db-service</module>
+    <module>geoair-db-service/geoair-db-service-spring-boot-starter</module>
     <module>geoair-message-jts-jackson</module>
     <module>geoair-message-jts-mybatis</module>
 <!--    <module>geoair-official-site</module>-->
@@ -93,11 +93,6 @@
       <dependency>
         <groupId>cn.geoair.devkit</groupId>
         <artifactId>geoair-message-jts-mybatis</artifactId>
-        <version>${geoair.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>cn.geoair.devkit</groupId>
-        <artifactId>geoair-db-service-core</artifactId>
         <version>${geoair.version}</version>
       </dependency>
       <dependency>
