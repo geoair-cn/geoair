@@ -35,7 +35,6 @@ geoair-framework (根 POM, J8-dev-SNAPSHOT)
 │   ├── geoair-core/                     SPI 实现层（Spring 适配）
 │   ├── geoair-web/                      Web 公共组件（会话/权限/日志/MIME）
 │   ├── geoair-orm/                      ORM 适配与持久层接口
-│   ├── geoair-sdk/                      SDK 统一输出
 │   └── geoair-tools/                    通用工具集
 │
 └── geoair-modules/                  ← 业务功能组件

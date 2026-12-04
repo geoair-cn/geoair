@@ -1,6 +1,5 @@
 package cn.geoair.sdk.file;
 
-import cn.geoair.base.gpa.id.GirIdGenerator;
 import cn.geoair.base.text.GuStrFormatter;
 import cn.geoair.sdk.GirSdkException;
 import java.io.Closeable;
@@ -10,6 +9,7 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * @author ：张俊
@@ -45,7 +45,7 @@ public class GirMultipartOutputStream extends OutputStream {
      * @param charset 编码
      */
     public GirMultipartOutputStream(OutputStream out, Charset charset) {
-        this(out, charset, "-------------------- girSDk_" + GirIdGenerator.simpleUUID());
+        this(out, charset, "-------------------- girSDk_" + UUID.randomUUID().toString().replace("-", ""));
     }
 
     public GirMultipartOutputStream(OutputStream out, Charset charset, String boundary) {

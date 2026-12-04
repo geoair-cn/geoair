@@ -11,7 +11,6 @@ GeoAir Standard 是框架的**基础标准库**，采用 **SPI（Service Provide
 - **`geoair-core`** — 实现层：基于 Spring 提供默认 SPI 实现
 - **`geoair-web`** — Web 层公共组件（会话、权限、日志、MIME）
 - **`geoair-orm`** — ORM 多框架集成抽象
-- **`geoair-sdk`** — 统一 SDK 输出
 - **`geoair-tools`** — 底层工具（方法分派、反射、集合等）
 
 ## 🗂️ 目录结构
@@ -63,7 +62,6 @@ geoair-standard/
 │   ├── geoair-orm-mybatis-tk/  TK Mapper 实现
 │   └── geoair-orm-springjpa/   Spring Data JPA 实现
 │
-├── geoair-sdk/          ← SDK 统一输出
 └── geoair-tools/        ← 底层工具库
 ```
 
@@ -173,3 +171,7 @@ user.save();  // 直接调用保存
 ## 📄 许可证
 
 Apache License 2.0 — 详见 [LICENSE](../LICENSE)
+
+## SDK 客户端
+
+旧 geoair-sdk 的 HTTP、请求体和校验和代码由 geoair-tools 提供。使用 GirSdkUtil、JSON 转换或服务端验签的工程改为依赖 geoair-core。Java 包名沿用 cn.geoair.sdk。
