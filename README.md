@@ -97,12 +97,27 @@ J17 系列沿用早期 `23.x.x` / J8 的共用基础能力，以下按 J17 分�
 | `J17.1.5` | 2026-07-24 | 同步 J8 的查询、空间类型处理和瓦片响应改进，完善达梦基础适配 |
 | `J17.1.6` | 2026-08-31 | 升级 GeoTools，补齐 SI 单位依赖，完善 Jakarta 迁移并同步 BOM 与瓦片处理改进 |
 | `J17.1.7` | 2026-09-30 | 调整 Spark 与 GeoTools API 适配，修复 Oracle 大小写问题，同步 J8 的静态切片及归档读取改进 |
-| `J17-dev-SNAPSHOT` | 当前开发版，未发布 | 合并后续瓦片融合、MVT 几何输出、图片格式、原始 PBF 和 ZIP 索引能力，增加 PostgreSQL 批量写入与几何范围统计；同步公开依赖源和达梦空间转换修复 |
+| [`J17.2.0`](https://repo.maven.apache.org/maven2/cn/geoair/devkit/geoair-framework-bom/J17.2.0/) | 2026-12-08 | 同步 J8 模块精简和 GIS 功能，完成 Java 17、Spring Boot 3、Jakarta 及 GeoTools 适配 |
+| `J17-dev-SNAPSHOT` | 当前开发版 | 后续开发与回归验证 |
 
-日期依据对应 Git 发布提交整理，不使用分支后续维护时间或标签登记时间代替发布日期。
-`feature/J17.1.0` 的 POM 为开发版本；当前已核对的稳定发布分支到 `J17.1.7`，合并 J8 后续功能不等于发布了 `J17.1.8`。
+历史版本日期依据 Git 记录，Maven Central 正式版本按上线日期记录。
 
 > **版本号规则**：`J17` 系列采用 Java 17 编译目标，正式版本使用 `J17.x.x`，当前开发版本为 `J17-dev-SNAPSHOT`。各模块的运行环境还需符合其依赖要求；当前技术栈以根 POM 的 Java、Spring Boot、GeoTools 版本为准。
+
+### 发布计划
+
+`feature/J17.1.0` 的 POM 为开发版本。Java 17 发布线从 `J17.1.7` 直接升级到 `J17.2.0`。新项目可导入 BOM `cn.geoair.devkit:geoair-framework-bom:J17.2.0`。后续开发使用 `J17-dev-SNAPSHOT`，正式发布时整条版本线统一升版，每次上传包控制在 500 个文件以下。本次上传包包含 448 个文件。
+
+直接依赖旧构件的项目按下表迁移。
+
+| 旧构件 | J17.2.0 迁移方式 |
+|---|---|
+| `geoair-db-service-core` | 使用 `geoair-db-service-spring-boot-starter` |
+| `geoair-jdbc-url` | 使用 `geoair-tools`，使用 JDBC URL 功能的项目显式声明所需的 Hutool 依赖 |
+| `geoair-orm-spi` | 使用 `geoair-orm-springjpa` |
+| `geoair-sdk` | 通用 HTTP、上传和校验能力使用 `geoair-tools`，依赖 Gir JSON、Servlet 或缓存的 SDK 入口使用 `geoair-core` |
+
+CSV、GeoJSON 和 Shapefile 代码已合并到源码模块 `geoair-file-formats`。文件转换模块通过源码构建交付。
 
 ## 🧩 核心功能模块
 
