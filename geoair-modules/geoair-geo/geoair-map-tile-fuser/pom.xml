@@ -4,12 +4,12 @@
     <parent>
         <groupId>cn.geoair.devkit</groupId>
         <artifactId>geoair-geo</artifactId>
-        <version>J17-dev-SNAPSHOT</version>
+        <version>J17.2.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-map-tile-fuser</artifactId>
-    <version>J17-dev-SNAPSHOT</version>
+    <version>J17.2.0</version>
     <name>geoair-map-tile-fuser</name>
     <packaging>jar</packaging>
     <description>3857服务与4490服务互转解决方案</description>
