@@ -15,11 +15,11 @@ public class MysqlAdvWhereSelectOpt extends AbstractExecAdvWhereSelectOpt {
     protected IAdvSimplePageOpt simplePagePreOpt;
     protected IAdvGeoPreOpt iAdvGeoPreOpt;
 
-    public MysqlAdvWhereSelectOpt(
-            IDataSourceGetter dataSourceGetter,
-            IAdvBaseOpt baseOpt,
-            IAdvSimplePageOpt pgAdvSimplePageOpt,
-            IAdvGeoPreOpt iAdvGeoPreOpt) {
+
+    public MysqlAdvWhereSelectOpt(IDataSourceGetter dataSourceGetter,
+                                  IAdvBaseOpt baseOpt,
+                                  IAdvSimplePageOpt pgAdvSimplePageOpt,
+                                  IAdvGeoPreOpt iAdvGeoPreOpt) {
         super(dataSourceGetter);
         this.baseOpt = baseOpt;
         this.simplePagePreOpt = pgAdvSimplePageOpt;
@@ -45,4 +45,6 @@ public class MysqlAdvWhereSelectOpt extends AbstractExecAdvWhereSelectOpt {
     protected IAdvGeoPreOpt getGeoOpt() {
         return iAdvGeoPreOpt;
     }
+
+
 }

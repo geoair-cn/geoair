@@ -5,6 +5,7 @@ import cn.geoair.map.dynamic.adv.mybatis.SqlMeta;
 import cn.geoair.map.dynamic.adv.query.DialectTableNameProcessor;
 import cn.geoair.map.dynamic.adv.query.IAdvBaseOpt;
 import cn.geoair.map.dynamic.adv.query.IAdvDDLOpt;
+import cn.geoair.map.dynamic.adv.query.apo.BBoxApo;
 import cn.geoair.map.dynamic.adv.query.apo.GirSqlParam;
 import cn.geoair.map.dynamic.adv.query.apo.SqlParamMap;
 import cn.geoair.map.dynamic.adv.query.dialect.AbstractExecAdvGeoOpt;
@@ -15,12 +16,16 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+
 import java.sql.*;
 import java.util.*;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** MySQL（Spatial）空间操作实现类 基于MySQL Spatial扩展实现通用空间操作接口 适配MySQL 5.7+/8.0+ Spatial语法特性 */
+/**
+ * MySQL（Spatial）空间操作实现类 基于MySQL Spatial扩展实现通用空间操作接口 适配MySQL 5.7+/8.0+ Spatial语法特性
+ */
 public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
 
     private static final Logger log = LoggerFactory.getLogger(MysqlAdvGeoOpt.class);
@@ -29,8 +34,7 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
 
     private IAdvDDLOpt ddlOpt;
 
-    public MysqlAdvGeoOpt(
-            IDataSourceGetter dataSourceGetter, IAdvBaseOpt baseOpt, IAdvDDLOpt ddlOpt) {
+    public MysqlAdvGeoOpt(IDataSourceGetter dataSourceGetter, IAdvBaseOpt baseOpt, IAdvDDLOpt ddlOpt) {
         super(dataSourceGetter);
         this.baseOpt = baseOpt;
         this.ddlOpt = ddlOpt;
@@ -80,9 +84,9 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
     public List<String> eGetAllGeoLayerName() {
         String sql =
                 "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.COLUMNS "
-                        + "WHERE DATA_TYPE IN ('geometry','point','linestring','polygon','multipoint','multilinestring','multipolygon') "
-                        + "AND TABLE_SCHEMA = #{schema} "
-                        + "GROUP BY TABLE_NAME;";
+                + "WHERE DATA_TYPE IN ('geometry','point','linestring','polygon','multipoint','multilinestring','multipolygon') "
+                + "AND TABLE_SCHEMA = #{schema} "
+                + "GROUP BY TABLE_NAME;";
 
         SqlParamMap paramMap = new SqlParamMap();
         paramMap.put("schema", dataSourceGetter.getSchemaName());
@@ -102,10 +106,10 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         }
         String sql =
                 "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.COLUMNS "
-                        + "WHERE DATA_TYPE IN ('geometry','point','linestring','polygon','multipoint','multilinestring','multipolygon') "
-                        + "AND TABLE_SCHEMA = #{schema} "
-                        + "AND TABLE_NAME LIKE CONCAT('%', #{keyword}, '%') "
-                        + "GROUP BY TABLE_NAME;";
+                + "WHERE DATA_TYPE IN ('geometry','point','linestring','polygon','multipoint','multilinestring','multipolygon') "
+                + "AND TABLE_SCHEMA = #{schema} "
+                + "AND TABLE_NAME LIKE CONCAT('%', #{keyword}, '%') "
+                + "GROUP BY TABLE_NAME;";
 
         SqlParamMap paramMap = new SqlParamMap();
         paramMap.put("schema", dataSourceGetter.getSchemaName());
@@ -141,8 +145,7 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
                     .append(") AS ")
                     .append(field)
                     .append("_type");
-            whereSql.append(dialectTableNameProcessor.tbQuoteFieldName(field))
-                    .append(" IS NOT NULL");
+            whereSql.append(dialectTableNameProcessor.tbQuoteFieldName(field)).append(" IS NOT NULL");
             if (i != geomFieldNames.size() - 1) {
                 fieldsSql.append(", ");
                 whereSql.append(" OR ");
@@ -189,8 +192,7 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
                     .append(") AS ")
                     .append(field)
                     .append("_type");
-            whereSql.append(dialectTableNameProcessor.tbQuoteFieldName(field))
-                    .append(" IS NOT NULL");
+            whereSql.append(dialectTableNameProcessor.tbQuoteFieldName(field)).append(" IS NOT NULL");
             if (i != geomFieldNames.size() - 1) {
                 fieldsSql.append(", ");
                 whereSql.append(" OR ");
@@ -220,13 +222,19 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
     @Override
     public List<String> eGetGeomColumnNameListByTable(String tableName) {
         validateTableName(tableName);
-        String schemaName = dataSourceGetter.getSchemaName();
+        String schemaName = dialectTableNameProcessor.tbExtractSchemaName(tableName);
+        if (StrUtil.isBlank(schemaName)) {
+            schemaName = dataSourceGetter.getSchemaName();
+        }
+        if (StrUtil.isBlank(schemaName)) {
+            throw new IllegalStateException("无法确定 MySQL 表所属数据库：" + tableName);
+        }
 
         String sql =
                 "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
-                        + "WHERE TABLE_NAME = #{tableName} "
-                        + "AND TABLE_SCHEMA = #{schemaName} "
-                        + "AND DATA_TYPE IN ('geometry','point','linestring','polygon','multipoint','multilinestring','multipolygon');";
+                + "WHERE TABLE_NAME = #{tableName} "
+                + "AND TABLE_SCHEMA = #{schemaName} "
+                + "AND DATA_TYPE IN ('geometry','point','linestring','polygon','multipoint','multilinestring','multipolygon');";
         SqlParamMap paramMap = new SqlParamMap();
         paramMap.put("tableName", dialectTableNameProcessor.tbGetTableNameNotSchema(tableName));
         paramMap.put("schemaName", schemaName);
@@ -296,11 +304,11 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         String qualifiedName =
                 ddlOpt.dIsTableExists(tableNameOrSqlView)
                         ? dialectTableNameProcessor.tbGetTableNameWithSchema(
-                                dataSourceGetter, tableNameOrSqlView)
+                        dataSourceGetter, tableNameOrSqlView)
                         : StrUtil.format(
-                                "({}) as {}",
-                                dialectTableNameProcessor.tbRemoveSqlSpaces(tableNameOrSqlView),
-                                dialectTableNameProcessor.tbGetTempAliasTableName());
+                        "({}) as {}",
+                        dialectTableNameProcessor.tbRemoveSqlSpaces(tableNameOrSqlView),
+                        dialectTableNameProcessor.tbGetTempAliasTableName());
 
         // MySQL: ST_SRID获取空间参考系ID
         String sql =
@@ -323,21 +331,20 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         String qualifiedName =
                 ddlOpt.dIsTableExists(tableNameOrSqlView)
                         ? dialectTableNameProcessor.tbGetTableNameWithSchema(
-                                dataSourceGetter, tableNameOrSqlView)
+                        dataSourceGetter, tableNameOrSqlView)
                         : StrUtil.format(
-                                "({}) as {}",
-                                dialectTableNameProcessor.tbRemoveSqlSpaces(tableNameOrSqlView),
-                                dialectTableNameProcessor.tbGetTempAliasTableName());
+                        "({}) as {}",
+                        dialectTableNameProcessor.tbRemoveSqlSpaces(tableNameOrSqlView),
+                        dialectTableNameProcessor.tbGetTempAliasTableName());
 
         StringBuilder sridSelect = new StringBuilder();
         StringBuilder where = new StringBuilder("WHERE ");
         for (int i = 0; i < geomFieldNames.size(); i++) {
             String field = geomFieldNames.get(i);
-            sridSelect.append(
-                    StrUtil.format(
-                            "IFNULL(ST_SRID({}), -1) AS {}_srid",
-                            dialectTableNameProcessor.tbQuoteFieldName(field),
-                            field));
+            sridSelect.append(StrUtil.format(
+                    "IFNULL(ST_SRID({}), -1) AS {}",
+                    dialectTableNameProcessor.tbQuoteFieldName(field),
+                    dialectTableNameProcessor.tbQuoteFieldName(field + "_srid")));
             where.append(dialectTableNameProcessor.tbQuoteFieldName(field)).append(" IS NOT NULL");
             if (i != geomFieldNames.size() - 1) {
                 sridSelect.append(", ");
@@ -376,22 +383,28 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         if (StrUtil.isNotEmpty(eGetGeomColumnNameByTable(tableName))) {
             throw new RuntimeException("表[" + tableName + "]已存在空间字段，MySQL暂不支持多空间字段");
         }
+        if (hasColumn(tableName, geomFieldName)) {
+            throw new IllegalArgumentException("字段已存在，无法添加空间字段：" + geomFieldName);
+        }
 
         String qualifiedTableName =
                 dialectTableNameProcessor.tbGetTableNameWithSchema(dataSourceGetter, tableName);
         // MySQL空间字段定义语法：GEOMETRY/SRID 或 具体类型（如POINT）
-        String sql =
-                StrUtil.format(
-                        "ALTER TABLE {} ADD COLUMN {} {} SRID {};",
-                        qualifiedTableName,
-                        dialectTableNameProcessor.tbQuoteFieldName(geomFieldName),
-                        geomType.getCode().toUpperCase(),
-                        srid);
-        ddlOpt.dExecuteDDL(sql, tableName, "添加MySQL空间字段[" + geomFieldName + "]");
-
-        // 创建MySQL空间索引（SPATIAL INDEX）
         String indexName = StrUtil.format("idx_{}_{}", tableName, geomFieldName);
-        eCreateSpatialIndex(tableName, geomFieldName, indexName);
+        String quotedGeomField = dialectTableNameProcessor.tbQuoteFieldName(geomFieldName);
+        try {
+            ddlOpt.dExecuteStatements(Arrays.asList(
+                            StrUtil.format("ALTER TABLE {} ADD COLUMN {} {} SRID {}",
+                                    qualifiedTableName, quotedGeomField, geomType.getCode().toUpperCase(), srid),
+                            StrUtil.format("CREATE SPATIAL INDEX {} ON {} ({})",
+                                    dialectTableNameProcessor.tbQuoteFieldName(indexName), qualifiedTableName, quotedGeomField)),
+                    tableName,
+                    "添加MySQL空间字段及索引[" + geomFieldName + "]");
+        } catch (RuntimeException e) {
+            // MySQL DDL 无法整体回滚：索引创建失败时，尽量删除本次刚创建的字段。
+            compensateAddGeomColumnFailure(tableName, qualifiedTableName, geomFieldName, indexName);
+            throw new RuntimeException("添加MySQL空间字段或索引失败；已尝试清理新增字段", e);
+        }
     }
 
     @Override
@@ -411,10 +424,7 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         String qualifiedTableName =
                 dialectTableNameProcessor.tbGetTableNameWithSchema(dataSourceGetter, tableName);
         String sql =
-                StrUtil.format(
-                        "ALTER TABLE {} DROP COLUMN {};",
-                        qualifiedTableName,
-                        dialectTableNameProcessor.tbQuoteFieldName(geomFieldName));
+                StrUtil.format("ALTER TABLE {} DROP COLUMN {};", qualifiedTableName, dialectTableNameProcessor.tbQuoteFieldName(geomFieldName));
         ddlOpt.dExecuteDDL(sql, tableName, "删除MySQL空间字段[" + geomFieldName + "]");
     }
 
@@ -440,65 +450,29 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
                 dialectTableNameProcessor.tbGetTableNameWithSchema(dataSourceGetter, tableName);
         String tempGeomField = "geom_" + IdUtil.simpleUUID().substring(0, 8);
 
+        String oldGeomFieldBack = geomFieldName + "_old_" + IdUtil.simpleUUID().substring(0, 8);
+        String quotedTempGeomField = dialectTableNameProcessor.tbQuoteFieldName(tempGeomField);
+        String quotedGeomFieldName = dialectTableNameProcessor.tbQuoteFieldName(geomFieldName);
+        String quotedOldGeomField = dialectTableNameProcessor.tbQuoteFieldName(oldGeomFieldBack);
+        List<String> statements = Arrays.asList(
+                // 必须使用 tempGeomField，历史实现误用了 geomFieldName，会立即触发重复列错误。
+                StrUtil.format("ALTER TABLE {} ADD COLUMN {} {} SRID 0",
+                        qualifiedTableName, quotedTempGeomField, geomType.getCode().toUpperCase()),
+                StrUtil.format("UPDATE {} SET {} = ST_Transform(ST_SetSRID({}, {}), {})",
+                        qualifiedTableName, quotedTempGeomField, quotedGeomFieldName, oldSrid, targetSrid),
+                StrUtil.format("ALTER TABLE {} MODIFY COLUMN {} {} SRID {}",
+                        qualifiedTableName, quotedTempGeomField, geomType.getCode().toUpperCase(), targetSrid),
+                StrUtil.format("ALTER TABLE {} RENAME COLUMN {} TO {}",
+                        qualifiedTableName, quotedGeomFieldName, quotedOldGeomField),
+                StrUtil.format("ALTER TABLE {} RENAME COLUMN {} TO {}",
+                        qualifiedTableName, quotedTempGeomField, quotedGeomFieldName),
+                StrUtil.format("ALTER TABLE {} DROP COLUMN {}", qualifiedTableName, quotedOldGeomField));
         try {
-            // 1. 新建临时字段
-            String createTempSql =
-                    StrUtil.format(
-                            "ALTER TABLE {} ADD COLUMN {} {} SRID 0;",
-                            qualifiedTableName,
-                            dialectTableNameProcessor.tbQuoteFieldName(geomFieldName),
-                            geomType.getCode().toUpperCase());
-            ddlOpt.dExecuteDDL(createTempSql, tableName, "新建MySQL临时空间字段[" + tempGeomField + "]");
-
-            // 2. 拷贝并转换SRID（MySQL: ST_Transform）
-            String copySql =
-                    StrUtil.format(
-                            "UPDATE {} SET {} = ST_Transform(ST_SetSRID({}, {}), {});",
-                            qualifiedTableName,
-                            dialectTableNameProcessor.tbQuoteFieldName(tempGeomField),
-                            dialectTableNameProcessor.tbQuoteFieldName(geomFieldName),
-                            oldSrid,
-                            targetSrid);
-            ddlOpt.dExecuteDDL(copySql, tableName, "拷贝并转换SRID");
-
-            // 3. 修改临时字段SRID
-            String alterSridSql =
-                    StrUtil.format(
-                            "ALTER TABLE {} MODIFY COLUMN {} {} SRID {};",
-                            qualifiedTableName,
-                            dialectTableNameProcessor.tbQuoteFieldName(tempGeomField),
-                            geomType.getCode().toUpperCase(),
-                            targetSrid);
-            ddlOpt.dExecuteDDL(alterSridSql, tableName, "修改临时字段SRID为" + targetSrid);
-
-            String geomFileNameBack = geomFieldName + "_old_" + IdUtil.simpleUUID().substring(0, 8);
-            // 4. 重命名原字段
-            String renameOldSql =
-                    StrUtil.format(
-                            "ALTER TABLE {} RENAME COLUMN {} TO {};",
-                            qualifiedTableName,
-                            dialectTableNameProcessor.tbQuoteFieldName(geomFieldName),
-                            dialectTableNameProcessor.tbQuoteFieldName(geomFileNameBack));
-            ddlOpt.dExecuteDDL(renameOldSql, tableName, "重命名原空间字段");
-
-            // 5. 重命名临时字段
-            String renameTempSql =
-                    StrUtil.format(
-                            "ALTER TABLE {} RENAME COLUMN {} TO {};",
-                            qualifiedTableName,
-                            dialectTableNameProcessor.tbQuoteFieldName(tempGeomField),
-                            dialectTableNameProcessor.tbQuoteFieldName(geomFieldName));
-            ddlOpt.dExecuteDDL(renameTempSql, tableName, "重命名临时字段为原字段名");
-
-            // 6. 删除旧字段
-            String dropOldSql =
-                    StrUtil.format(
-                            "ALTER TABLE {} DROP COLUMN {};",
-                            qualifiedTableName,
-                            dialectTableNameProcessor.tbQuoteFieldName(geomFileNameBack));
-            ddlOpt.dExecuteDDL(dropOldSql, tableName, "删除旧空间字段");
-        } catch (Exception e) {
-            throw new RuntimeException("MySQL SRID转换失败", e);
+            // MySQL DDL 会隐式提交；同一连接只能保证执行顺序，不能提供事务性回滚。
+            ddlOpt.dExecuteStatements(statements, tableName, "MySQL SRID转换为" + targetSrid);
+        } catch (RuntimeException e) {
+            compensateSridTransformFailure(tableName, qualifiedTableName, geomFieldName, tempGeomField, oldGeomFieldBack);
+            throw new RuntimeException("MySQL SRID转换失败；已尝试恢复原字段或清理临时字段，请检查异常日志确认最终状态", e);
         }
     }
 
@@ -530,7 +504,7 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         String sql =
                 StrUtil.format(
                         "CREATE SPATIAL INDEX {} ON {} ({});",
-                        indexName,
+                        dialectTableNameProcessor.tbQuoteFieldName(indexName),
                         qualifiedTableName,
                         geomFieldName);
         ddlOpt.dExecuteDDL(sql, tableName, "创建MySQL空间索引[" + indexName + "]");
@@ -549,7 +523,8 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         }
         String qualifiedTableName =
                 dialectTableNameProcessor.tbGetTableNameWithSchema(dataSourceGetter, tableName);
-        String sql = StrUtil.format("ALTER TABLE {} DROP INDEX {};", qualifiedTableName, indexName);
+        String sql = StrUtil.format(
+                "ALTER TABLE {} DROP INDEX {};", qualifiedTableName, dialectTableNameProcessor.tbQuoteFieldName(indexName));
         ddlOpt.dExecuteDDL(sql, tableName, "删除MySQL空间索引[" + indexName + "]");
     }
 
@@ -561,7 +536,7 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
                 "SELECT * FROM {} WHERE ST_Intersects({}, ST_GeomFromText('{}', {},'axis-order=long-lat'));",
                 qualifiedTableName,
                 dialectTableNameProcessor.tbQuoteFieldName(geomFieldName),
-                geometry,
+                escapeSqlLiteral(geometry),
                 srid);
     }
 
@@ -573,7 +548,7 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
                 "SELECT * FROM {} WHERE ST_Within({}, ST_GeomFromText('{}', {},'axis-order=long-lat'));",
                 qualifiedTableName,
                 dialectTableNameProcessor.tbQuoteFieldName(geomFieldName),
-                bboxWkt,
+                escapeSqlLiteral(bboxWkt),
                 srid);
     }
 
@@ -588,9 +563,9 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         return StrUtil.format(
                 "SELECT *, ST_Distance({}, ST_GeomFromText('{}', {},'axis-order=long-lat')) AS {} FROM {};",
                 dialectTableNameProcessor.tbQuoteFieldName(geomFieldName),
-                geometry,
+                escapeSqlLiteral(geometry),
                 srid,
-                distanceAlias,
+                dialectTableNameProcessor.tbQuoteFieldName(distanceAlias),
                 qualifiedTableName);
     }
 
@@ -601,14 +576,29 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         return StrUtil.format(
                 "SELECT *, ST_Centroid({}) AS {} FROM {};",
                 dialectTableNameProcessor.tbQuoteFieldName(geomFieldName),
-                centerAlias,
+                dialectTableNameProcessor.tbQuoteFieldName(centerAlias),
                 qualifiedTableName);
     }
 
     @Override
     public String getValidateGeometriesSql(String qualifiedTableName, String geomFieldName) {
         return StrUtil.format(
-                "SELECT id FROM {} WHERE NOT ST_IsValid({});", qualifiedTableName, geomFieldName);
+                "SELECT id FROM {} WHERE NOT ST_IsValid({});",
+                qualifiedTableName,
+                dialectTableNameProcessor.tbQuoteFieldName(geomFieldName));
+    }
+
+    @Override
+    protected String buildValidateGeometriesByPrimaryKeysSql(
+            String qualifiedTableName, String geomFieldName, List<String> primaryKeys) {
+        String selectedKeys = primaryKeys.stream()
+                .map(dialectTableNameProcessor::tbQuoteFieldName)
+                .collect(java.util.stream.Collectors.joining(", "));
+        return StrUtil.format(
+                "SELECT {} FROM {} WHERE NOT ST_IsValid({});",
+                selectedKeys,
+                qualifiedTableName,
+                dialectTableNameProcessor.tbQuoteFieldName(geomFieldName));
     }
 
     @Override
@@ -625,107 +615,89 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
     @Override
     public String getGetExtentSql(String geomFieldName, String qualifiedTableName, int bboxSrid) {
         String quoteFieldName = dialectTableNameProcessor.tbQuoteFieldName(geomFieldName);
-        String swappedGeom =
-                String.format(
-                        "ST_GeomFromWKB(ST_AsWKB(%s, 'axis-order=long-lat'))", quoteFieldName);
+        String swappedGeom = String.format("ST_GeomFromWKB(ST_AsWKB(%s, 'axis-order=long-lat'))", quoteFieldName);
 
         // 提取几何坐标的表达式（兼容所有类型）- 使用交换后的几何
-        String xExpr =
-                String.format(
-                        "CASE "
-                                + "    WHEN ST_GeometryType(%s) IN ('POINT', 'MULTIPOINT') THEN ST_X(%s) "
-                                + "    WHEN ST_GeometryType(%s) IN ('LINESTRING', 'MULTILINESTRING') THEN ST_X(ST_PointN(%s, 1)) "
-                                + "    WHEN ST_GeometryType(%s) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_X(ST_PointN(ST_ExteriorRing(ST_GeometryN(%s, 1)), 1)) "
-                                + "    ELSE NULL "
-                                + "END",
-                        quoteFieldName,
-                        swappedGeom,
-                        quoteFieldName,
-                        swappedGeom,
-                        quoteFieldName,
-                        swappedGeom);
+        String xExpr = String.format(
+                "CASE " +
+                "    WHEN ST_GeometryType(%s) IN ('POINT', 'MULTIPOINT') THEN ST_X(%s) " +
+                "    WHEN ST_GeometryType(%s) IN ('LINESTRING', 'MULTILINESTRING') THEN ST_X(ST_PointN(%s, 1)) " +
+                "    WHEN ST_GeometryType(%s) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_X(ST_PointN(ST_ExteriorRing(ST_GeometryN(%s, 1)), 1)) " +
+                "    ELSE NULL " +
+                "END",
+                quoteFieldName, swappedGeom,
+                quoteFieldName, swappedGeom,
+                quoteFieldName, swappedGeom
+        );
 
-        String yExpr =
-                String.format(
-                        "CASE "
-                                + "    WHEN ST_GeometryType(%s) IN ('POINT', 'MULTIPOINT') THEN ST_Y(%s) "
-                                + "    WHEN ST_GeometryType(%s) IN ('LINESTRING', 'MULTILINESTRING') THEN ST_Y(ST_PointN(%s, 1)) "
-                                + "    WHEN ST_GeometryType(%s) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_Y(ST_PointN(ST_ExteriorRing(ST_GeometryN(%s, 1)), 1)) "
-                                + "    ELSE NULL "
-                                + "END",
-                        quoteFieldName,
-                        swappedGeom,
-                        quoteFieldName,
-                        swappedGeom,
-                        quoteFieldName,
-                        swappedGeom);
+        String yExpr = String.format(
+                "CASE " +
+                "    WHEN ST_GeometryType(%s) IN ('POINT', 'MULTIPOINT') THEN ST_Y(%s) " +
+                "    WHEN ST_GeometryType(%s) IN ('LINESTRING', 'MULTILINESTRING') THEN ST_Y(ST_PointN(%s, 1)) " +
+                "    WHEN ST_GeometryType(%s) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_Y(ST_PointN(ST_ExteriorRing(ST_GeometryN(%s, 1)), 1)) " +
+                "    ELSE NULL " +
+                "END",
+                quoteFieldName, swappedGeom,
+                quoteFieldName, swappedGeom,
+                quoteFieldName, swappedGeom
+        );
 
         // 基础查询（long-lat 轴顺序）
-        String baseSql =
-                String.format(
-                        "SELECT "
-                                + "MIN(%s) AS minx, "
-                                + "MIN(%s) AS miny, "
-                                + "MAX(%s) AS maxx, "
-                                + "MAX(%s) AS maxy "
-                                + "FROM %s WHERE %s IS NOT NULL",
-                        xExpr, yExpr, xExpr, yExpr, qualifiedTableName, quoteFieldName);
+        String baseSql = String.format(
+                "SELECT " +
+                "MIN(%s) AS minx, " +
+                "MIN(%s) AS miny, " +
+                "MAX(%s) AS maxx, " +
+                "MAX(%s) AS maxy " +
+                "FROM %s WHERE %s IS NOT NULL",
+                xExpr, yExpr, xExpr, yExpr,
+                qualifiedTableName, quoteFieldName
+        );
 
         // 如果需要坐标转换（从其他坐标系转到 4326）
         if (bboxSrid != 4326) {
             // 先设置 SRID，再转换到 4326，最后交换轴顺序确保 X=经度
-            String swappedGeomTransform =
-                    String.format(
-                            "ST_GeomFromWKB(ST_AsWKB(ST_Transform(ST_SRID(%s, %d), 4326), 'axis-order=long-lat'))",
-                            quoteFieldName, bboxSrid);
+            String swappedGeomTransform = String.format(
+                    "ST_GeomFromWKB(ST_AsWKB(ST_Transform(ST_SRID(%s, %d), 4326), 'axis-order=long-lat'))",
+                    quoteFieldName, bboxSrid
+            );
 
-            String xExprTransform =
-                    String.format(
-                            "CASE "
-                                    + "    WHEN ST_GeometryType(%s) IN ('POINT', 'MULTIPOINT') THEN ST_X(%s) "
-                                    + "    WHEN ST_GeometryType(%s) IN ('LINESTRING', 'MULTILINESTRING') THEN ST_X(ST_PointN(%s, 1)) "
-                                    + "    WHEN ST_GeometryType(%s) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_X(ST_PointN(ST_ExteriorRing(ST_GeometryN(%s, 1)), 1)) "
-                                    + "    ELSE NULL "
-                                    + "END",
-                            quoteFieldName,
-                            swappedGeomTransform,
-                            quoteFieldName,
-                            swappedGeomTransform,
-                            quoteFieldName,
-                            swappedGeomTransform);
+            String xExprTransform = String.format(
+                    "CASE " +
+                    "    WHEN ST_GeometryType(%s) IN ('POINT', 'MULTIPOINT') THEN ST_X(%s) " +
+                    "    WHEN ST_GeometryType(%s) IN ('LINESTRING', 'MULTILINESTRING') THEN ST_X(ST_PointN(%s, 1)) " +
+                    "    WHEN ST_GeometryType(%s) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_X(ST_PointN(ST_ExteriorRing(ST_GeometryN(%s, 1)), 1)) " +
+                    "    ELSE NULL " +
+                    "END",
+                    quoteFieldName, swappedGeomTransform,
+                    quoteFieldName, swappedGeomTransform,
+                    quoteFieldName, swappedGeomTransform
+            );
 
-            String yExprTransform =
-                    String.format(
-                            "CASE "
-                                    + "    WHEN ST_GeometryType(%s) IN ('POINT', 'MULTIPOINT') THEN ST_Y(%s) "
-                                    + "    WHEN ST_GeometryType(%s) IN ('LINESTRING', 'MULTILINESTRING') THEN ST_Y(ST_PointN(%s, 1)) "
-                                    + "    WHEN ST_GeometryType(%s) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_Y(ST_PointN(ST_ExteriorRing(ST_GeometryN(%s, 1)), 1)) "
-                                    + "    ELSE NULL "
-                                    + "END",
-                            quoteFieldName,
-                            swappedGeomTransform,
-                            quoteFieldName,
-                            swappedGeomTransform,
-                            quoteFieldName,
-                            swappedGeomTransform);
+            String yExprTransform = String.format(
+                    "CASE " +
+                    "    WHEN ST_GeometryType(%s) IN ('POINT', 'MULTIPOINT') THEN ST_Y(%s) " +
+                    "    WHEN ST_GeometryType(%s) IN ('LINESTRING', 'MULTILINESTRING') THEN ST_Y(ST_PointN(%s, 1)) " +
+                    "    WHEN ST_GeometryType(%s) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_Y(ST_PointN(ST_ExteriorRing(ST_GeometryN(%s, 1)), 1)) " +
+                    "    ELSE NULL " +
+                    "END",
+                    quoteFieldName, swappedGeomTransform,
+                    quoteFieldName, swappedGeomTransform,
+                    quoteFieldName, swappedGeomTransform
+            );
 
-            String transformSql =
-                    String.format(
-                            "SELECT "
-                                    + "MIN(%s) AS minx_gs, "
-                                    + "MIN(%s) AS miny_gs, "
-                                    + "MAX(%s) AS maxx_gs, "
-                                    + "MAX(%s) AS maxy_gs "
-                                    + "FROM %s WHERE %s IS NOT NULL",
-                            xExprTransform,
-                            yExprTransform,
-                            xExprTransform,
-                            yExprTransform,
-                            qualifiedTableName,
-                            quoteFieldName);
+            String transformSql = String.format(
+                    "SELECT " +
+                    "MIN(%s) AS minx_gs, " +
+                    "MIN(%s) AS miny_gs, " +
+                    "MAX(%s) AS maxx_gs, " +
+                    "MAX(%s) AS maxy_gs " +
+                    "FROM %s WHERE %s IS NOT NULL",
+                    xExprTransform, yExprTransform, xExprTransform, yExprTransform,
+                    qualifiedTableName, quoteFieldName
+            );
 
-            return String.format(
-                    "SELECT t1.*, t2.* FROM (%s) t1 CROSS JOIN (%s) t2", baseSql, transformSql);
+            return String.format("SELECT t1.*, t2.* FROM (%s) t1 CROSS JOIN (%s) t2", baseSql, transformSql);
         }
 
         return baseSql;
@@ -746,7 +718,7 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
             String field = geomFieldNames.get(i);
             fieldsSql
                     .append("ST_GeometryType(")
-                    .append(dialectTableNameProcessor.tbQuoteFieldName(field))
+                    .append( dialectTableNameProcessor.tbQuoteFieldName(field))
                     .append(") AS ")
                     .append(field)
                     .append("_type");
@@ -792,9 +764,7 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
             String fieldQuerySql =
                     StrUtil.format("SELECT * FROM ({}) AS {} LIMIT 0", dynamicSql, alias);
             // 解析带参数SQL
-            SqlMeta sqlMeta =
-                    GirAdvSqlUtils.parseSqlWithParam(
-                            fieldQuerySql, sqlParam, dialectTableNameProcessor);
+            SqlMeta sqlMeta = GirAdvSqlUtils.parseSqlWithParam(fieldQuerySql, sqlParam, dialectTableNameProcessor);
             conn = dataSourceGetter.getConnection();
             if (conn == null) {
                 throw new IllegalStateException("无法获取MySQL数据库连接");
@@ -831,4 +801,85 @@ public class MysqlAdvGeoOpt extends AbstractExecAdvGeoOpt {
         }
         return null;
     }
+
+    /**
+     * MySQL DDL 无法依靠 JDBC 回滚。失败后按字段实际状态进行保守补偿：优先恢复旧字段，
+     * 再删除未启用的临时字段。补偿本身也可能受索引、权限或连接中断影响，因此会保留原始异常。
+     */
+    private void compensateSridTransformFailure(
+            String tableName,
+            String qualifiedTableName,
+            String geomFieldName,
+            String tempGeomField,
+            String oldGeomFieldBack) {
+        try {
+            boolean hasOriginal = hasColumn(tableName, geomFieldName);
+            boolean hasTemporary = hasColumn(tableName, tempGeomField);
+            boolean hasBackup = hasColumn(tableName, oldGeomFieldBack);
+            String quotedOriginal = dialectTableNameProcessor.tbQuoteFieldName(geomFieldName);
+            String quotedTemporary = dialectTableNameProcessor.tbQuoteFieldName(tempGeomField);
+            String quotedBackup = dialectTableNameProcessor.tbQuoteFieldName(oldGeomFieldBack);
+
+            if (hasBackup) {
+                // 临时字段已替换为原字段名时，先移除转换后的字段，再还原旧字段。
+                if (hasOriginal) {
+                    ddlOpt.dExecuteDDL(
+                            StrUtil.format("ALTER TABLE {} DROP COLUMN {}", qualifiedTableName, quotedOriginal),
+                            tableName,
+                            "回退MySQL SRID转换后的空间字段");
+                }
+                ddlOpt.dExecuteDDL(
+                        StrUtil.format("ALTER TABLE {} RENAME COLUMN {} TO {}",
+                                qualifiedTableName, quotedBackup, quotedOriginal),
+                        tableName,
+                        "回退MySQL原空间字段名称");
+            }
+            if (hasTemporary && hasColumn(tableName, tempGeomField)) {
+                ddlOpt.dExecuteDDL(
+                        StrUtil.format("ALTER TABLE {} DROP COLUMN {}", qualifiedTableName, quotedTemporary),
+                        tableName,
+                        "清理MySQL SRID转换临时字段");
+            }
+        } catch (Exception compensationError) {
+            log.error("MySQL SRID转换失败后的补偿未完成，表={}, 原字段={}, 临时字段={}, 备份字段={}",
+                    tableName, geomFieldName, tempGeomField, oldGeomFieldBack, compensationError);
+        }
+    }
+
+    private boolean hasColumn(String tableName, String columnName) {
+        return ddlOpt.dGetColumnsByTable(tableName)
+                .findField(field -> columnName.equalsIgnoreCase(field.getColumnName()))
+                .isPresent();
+    }
+
+    /** MySQL 建索引失败后，清理本次新建且尚未交付使用的空间字段。 */
+    private void compensateAddGeomColumnFailure(
+            String tableName, String qualifiedTableName, String geomFieldName, String indexName) {
+        try {
+            if (ddlOpt.dIndexesExists(tableName, indexName)) {
+                ddlOpt.dExecuteDDL(
+                        StrUtil.format("ALTER TABLE {} DROP INDEX {}", qualifiedTableName,
+                                dialectTableNameProcessor.tbQuoteFieldName(indexName)),
+                        tableName,
+                        "回退MySQL空间索引");
+            }
+            if (hasColumn(tableName, geomFieldName)) {
+                ddlOpt.dExecuteDDL(
+                        StrUtil.format("ALTER TABLE {} DROP COLUMN {}", qualifiedTableName,
+                                dialectTableNameProcessor.tbQuoteFieldName(geomFieldName)),
+                        tableName,
+                        "回退MySQL空间字段");
+            }
+        } catch (Exception compensationError) {
+            log.error("MySQL 添加空间字段失败后的补偿未完成，表={}, 字段={}, 索引={}",
+                    tableName, geomFieldName, indexName, compensationError);
+        }
+    }
+
+    /** 将 WKT 等外部文本安全嵌入 SQL 字符串字面量。 */
+    private static String escapeSqlLiteral(String value) {
+        return value == null ? "" : value.replace("'", "''");
+    }
+
+
 }

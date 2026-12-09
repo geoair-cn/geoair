@@ -45,8 +45,7 @@ geoair-modules/
 ├── geoair-dynamic-ds/                    ← 动态多数据源
 │
 ├── geoair-db-service/                    ← 数据库 Web 管理
-│   ├── geoair-db-service-core/              核心服务层
-│   ├── geoair-db-service-spring-boot-starter/ Auto-Configuration Starter
+│   ├── geoair-db-service-spring-boot-starter/ 数据库服务与 Spring Boot 自动装配
 │   └── geoair-db-service-webview/           Vue 2 管理界面
 │
 ├── geoair-message-jts-jackson/           ← JTS Geometry ↔ Jackson JSON
@@ -76,7 +75,7 @@ geoair-modules/
 <dependency>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-knife4j-springdoc-spring-boot-starter</artifactId>
-    <version>J8.1.6</version>
+    <version>J8-dev-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -295,7 +294,7 @@ JTS `Geometry` 对象的 MyBatis TypeHandler：
 <dependency>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-modules</artifactId>
-    <version>J8.1.6</version>
+    <version>J8-dev-SNAPSHOT</version>
     <type>pom</type>
 </dependency>
 
@@ -303,7 +302,7 @@ JTS `Geometry` 对象的 MyBatis TypeHandler：
 <dependency>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-geo-tools</artifactId>
-    <version>J8.1.6</version>
+    <version>J8-dev-SNAPSHOT</version>
 </dependency>
 ```
 

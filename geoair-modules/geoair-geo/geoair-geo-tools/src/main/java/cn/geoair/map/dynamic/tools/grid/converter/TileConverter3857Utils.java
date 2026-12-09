@@ -1,18 +1,23 @@
 package cn.geoair.map.dynamic.tools.grid.converter;
 
+
 import cn.geoair.base.log.GiLogger;
 import cn.geoair.base.log.GirLoggerFactory;
 import cn.geoair.map.dynamic.tools.ToolsConfig;
 import cn.geoair.map.dynamic.tools.grid.dto.BoxReferencedEnvelope;
 import cn.geoair.map.dynamic.tools.grid.dto.RangeApo;
-import cn.geoair.map.dynamic.tools.grid.dto.TileLevelMetadata;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import cn.geoair.map.dynamic.tools.grid.dto.TileLevelMetadata;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 
-/** Web墨卡托（3857）坐标系瓦片转换实现类 */
+/**
+ * Web墨卡托（3857）坐标系瓦片转换实现类
+ */
 public class TileConverter3857Utils extends TileConverterCommon {
     GiLogger log = GirLoggerFactory.getLogger();
 
@@ -70,36 +75,57 @@ public class TileConverter3857Utils extends TileConverterCommon {
             throw new IllegalArgumentException("地理范围Envelope不能为空");
         }
         validateXyz(z, 0, 0);
+
+        // 点、线等退化范围：加极小偏移，保证几何能落进某一个瓦片
+        Envelope envelope = tileBox;
+        if (envelope.isNull()
+                || Math.abs(envelope.getMaxX() - envelope.getMinX()) < POINT_OFFSET
+                || Math.abs(envelope.getMaxY() - envelope.getMinY()) < POINT_OFFSET) {
+            double centerX = (envelope.getMinX() + envelope.getMaxX()) / 2;
+            double centerY = (envelope.getMinY() + envelope.getMaxY()) / 2;
+            envelope = new Envelope(
+                    centerX - POINT_OFFSET,
+                    centerX + POINT_OFFSET,
+                    centerY - POINT_OFFSET,
+                    centerY + POINT_OFFSET);
+        }
+
+        // 夹到 Web Mercator 有效范围，避免越界坐标算出非法索引
+        double envMinX = clampDouble(envelope.getMinX(), -MAX_MERCATOR, MAX_MERCATOR);
+        double envMaxX = clampDouble(envelope.getMaxX(), -MAX_MERCATOR, MAX_MERCATOR);
+        double envMinY = clampDouble(envelope.getMinY(), -MAX_MERCATOR, MAX_MERCATOR);
+        double envMaxY = clampDouble(envelope.getMaxY(), -MAX_MERCATOR, MAX_MERCATOR);
+
         // 通过分辨率计算，geowebcache就是这样的计算方式
         TileLevelMetadata tileLevelMetadata = getTileLevelMetadata(z);
         double resolution = tileLevelMetadata.getResolution();
         double width = resolution * 256;
         double height = resolution * 256;
         double[] tileOrigin = {-20037508.3427892, 20037508.3427892};
-        long minX = (long) Math.floor((tileBox.getMinX() - tileOrigin[0]) / width);
-        long maxX = (long) Math.ceil(((tileBox.getMaxX() - tileOrigin[0]) / width));
-        long minY = (long) Math.floor((tileOrigin[1] - tileBox.getMaxY()) / height);
-        long maxY = (long) Math.ceil((tileOrigin[1] - tileBox.getMinY()) / height);
-        //        long[] ret = {minX, minY, maxX - 1, maxY - 1, z};
-        RangeApo rangeApo = new RangeApo(minX, maxX, minY, maxY, z);
+        long minX = (long) Math.floor((envMinX - tileOrigin[0]) / width);
+        long maxX = (long) Math.ceil((envMaxX - tileOrigin[0]) / width);
+        long minY = (long) Math.floor((tileOrigin[1] - envMaxY) / height);
+        long maxY = (long) Math.ceil((tileOrigin[1] - envMinY) / height);
 
-        return rangeApo;
-        //        System.out.println(rangeApo);
-        //        double tileSize = 2 * MAX_MERCATOR / Math.pow(2, z);
-        //        double tileXmin = Math.floor((tileBox.getMinX() + MAX_MERCATOR) / tileSize);
-        //        double tileXmax = Math.ceil((tileBox.getMaxX() + MAX_MERCATOR) / tileSize);
-        //        double tileYmin = Math.floor((MAX_MERCATOR - tileBox.getMaxY()) / tileSize);
-        //        double tileYmax = Math.ceil((MAX_MERCATOR - tileBox.getMinY()) / tileSize);
-        //
-        //        // 3. 边界修正（确保瓦片索引在合法范围）
-        //        int maxTileIndex = (1 << z) - 1;
-        //        tileXmin = Math.max(0, Math.min(tileXmin, maxTileIndex));
-        //        tileXmax = Math.max(0, Math.min(tileXmax, maxTileIndex));
-        //        tileYmin = Math.max(0, Math.min(tileYmin, maxTileIndex));
-        //        tileYmax = Math.max(0, Math.min(tileYmax, maxTileIndex));
+        // 边界修正：ceil 可能得到 2^z，必须夹回 [0, 2^z - 1]，
+        // 否则下游 xyzToQuadKey 会抛「X/Y坐标超出范围」。
+        long maxTileIndex = (1L << z) - 1;
+        minX = clampLong(minX, 0, maxTileIndex);
+        maxX = clampLong(maxX, 0, maxTileIndex);
+        minY = clampLong(minY, 0, maxTileIndex);
+        maxY = clampLong(maxY, 0, maxTileIndex);
 
-        // 4. 返回瓦片索引范围
-        //        return new RangeApo(tileXmin, tileXmax, tileYmin, tileYmax, z);
+        return new RangeApo((int) minX, (int) maxX, (int) minY, (int) maxY, z);
+    }
+
+    /** 把数值限制在 [min, max] 区间内 */
+    private static double clampDouble(double value, double min, double max) {
+        return Math.max(min, Math.min(value, max));
+    }
+
+    /** 把瓦片索引限制在 [min, max] 区间内 */
+    private static long clampLong(long value, long min, long max) {
+        return Math.max(min, Math.min(value, max));
     }
 
     @Override
@@ -146,7 +172,7 @@ public class TileConverter3857Utils extends TileConverterCommon {
      * 将几何图形从源坐标系转换为WGS84(4326)坐标系
      *
      * @param geometry 几何图形对象
-     * @param srcSrid 源坐标系SRID代码
+     * @param srcSrid  源坐标系SRID代码
      * @return 转换后的几何图形对象
      */
     public Geometry transform(Geometry geometry, int srcSrid) {
@@ -168,9 +194,9 @@ public class TileConverter3857Utils extends TileConverterCommon {
     /**
      * 根据最大分辨率层级获取瓦片元数据（支持自定义瓦片尺寸和DPI）
      *
-     * @param thisZoom 最大分辨率层级（最大缩放级别）
+     * @param thisZoom      最大分辨率层级（最大缩放级别）
      * @param tilePixelSize 瓦片像素尺寸（例如：256、512）
-     * @param dpi 屏幕DPI（例如：72、96、300）
+     * @param dpi           屏幕DPI（例如：72、96、300）
      * @return 瓦片层级元数据对象
      */
     public TileLevelMetadata getTileLevelMetadata(int thisZoom, int tilePixelSize, double dpi) {
@@ -179,7 +205,8 @@ public class TileConverter3857Utils extends TileConverterCommon {
         Double tileWidth = Math.pow(2.0, thisZoom);
         Double tileHeight = Math.pow(2.0, thisZoom);
 
-        double tileSize = 2 * MAX_MERCATOR / tileWidth; // 每个瓦片的实际地理尺寸（米）
+        double tileSize = 2 * MAX_MERCATOR / tileWidth;  // 每个瓦片的实际地理尺寸（米）
+
 
         // 计算该层级下的瓦片总数
         long totalTiles = (long) (tileWidth * tileHeight);
@@ -218,26 +245,26 @@ public class TileConverter3857Utils extends TileConverterCommon {
      * @return 瓦片层级元数据对象
      */
     public TileLevelMetadata getTileLevelMetadata(int thisZoom) {
-        int defaultTileSize =
-                advToolsConfig.getTilePixelSize() > 0 ? advToolsConfig.getTilePixelSize() : 256;
-        int defaultDpi = advToolsConfig.getDpi() > 0 ? advToolsConfig.getDpi() : 96;
+        int defaultTileSize = advToolsConfig.getTilePixelSize() > 0
+                ? advToolsConfig.getTilePixelSize() : 256;
+        int defaultDpi = advToolsConfig.getDpi() > 0
+                ? advToolsConfig.getDpi() : 96;
         return getTileLevelMetadata(thisZoom, defaultTileSize, defaultDpi);
     }
 
     /**
      * 批量获取多个层级的瓦片元数据
      *
-     * @param minZoom 最小层级
-     * @param maxZoom 最大层级
+     * @param minZoom       最小层级
+     * @param maxZoom       最大层级
      * @param tilePixelSize 瓦片像素尺寸
-     * @param dpi 屏幕DPI
+     * @param dpi           屏幕DPI
      * @return 层级元数据列表
      */
-    public List<TileLevelMetadata> getTileLevelMetadataList(
-            int minZoom, int maxZoom, int tilePixelSize, double dpi) {
+    public List<TileLevelMetadata> getTileLevelMetadataList(int minZoom, int maxZoom,
+                                                            int tilePixelSize, double dpi) {
         if (minZoom < 0 || maxZoom < minZoom) {
-            throw new IllegalArgumentException(
-                    "层级参数无效: minZoom=" + minZoom + ", maxZoom=" + maxZoom);
+            throw new IllegalArgumentException("层级参数无效: minZoom=" + minZoom + ", maxZoom=" + maxZoom);
         }
 
         List<TileLevelMetadata> metadataList = new ArrayList<>();
@@ -251,7 +278,7 @@ public class TileConverter3857Utils extends TileConverterCommon {
      * 根据地面分辨率反推合适的瓦片层级
      *
      * @param targetResolution 目标地面分辨率（米/像素）
-     * @param tilePixelSize 瓦片像素尺寸
+     * @param tilePixelSize    瓦片像素尺寸
      * @return 最合适的瓦片层级
      */
     public int getZoomByResolution(double targetResolution, int tilePixelSize) {
@@ -260,7 +287,7 @@ public class TileConverter3857Utils extends TileConverterCommon {
         }
 
         // 计算每个层级的地面分辨率，找到最接近的
-        for (int z = 0; z <= 22; z++) { // 最大支持到22级
+        for (int z = 0; z <= 22; z++) {  // 最大支持到22级
             double tileSize = 2 * MAX_MERCATOR / Math.pow(2, z);
             double resolution = tileSize / tilePixelSize;
 
@@ -268,15 +295,15 @@ public class TileConverter3857Utils extends TileConverterCommon {
                 return z;
             }
         }
-        return 22; // 返回最大层级
+        return 22;  // 返回最大层级
     }
 
     /**
      * 根据比例尺反推合适的瓦片层级
      *
-     * @param targetScale 目标比例尺（例如：10000 表示 1:10000）
+     * @param targetScale   目标比例尺（例如：10000 表示 1:10000）
      * @param tilePixelSize 瓦片像素尺寸
-     * @param dpi 屏幕DPI
+     * @param dpi           屏幕DPI
      * @return 最合适的瓦片层级
      */
     public int getZoomByScale(double targetScale, int tilePixelSize, double dpi) {
@@ -292,35 +319,31 @@ public class TileConverter3857Utils extends TileConverterCommon {
     }
 
     @Override
-    public BoxReferencedEnvelope boundsFromTileRange(
-            long minTileX, long maxTileX, long minTileY, long maxTileY, int zoom, int targetSrid) {
-        //        log.info("minx:{},maxx:{}", minTileX, maxTileX);
-        //        log.info("minTileY:{},maxTileY:{}", minTileY, maxTileY);
-        //        TileLevelMetadata tileLevelMetadata = getTileLevelMetadata(zoom);
-        //        double width = tileLevelMetadata.getResolution() * 256;
-        //        double height = tileLevelMetadata.getResolution() * 256;
-        //        double[] tileOrigin = {-20037508.3427892, 20037508.3427892};
-        //        double minx = tileOrigin[0] + width * minTileX;
-        //        double maxx = tileOrigin[0] + width * (maxTileX);
-        //
-        //        double miny = height * (tileLevelMetadata.getNumTilesHigh()-minTileY) -
-        // tileOrigin[1];
-        //        double maxy = height * ( tileLevelMetadata.getNumTilesHigh()-maxTileY) -
-        // tileOrigin[1];
-        //        BoxReferencedEnvelope boxReferencedEnvelope = new
-        // BoxReferencedEnvelope(sridConvertOpt.convert(new Envelope(minx, maxx, miny, maxy), 3857,
-        // targetSrid), targetSrid);
-        //        System.out.println("===================");
-        //        System.out.println(boxReferencedEnvelope.getWktString(4326));
-        //        System.out.println("===================");
-        //
-        //        return boxReferencedEnvelope;
+    public BoxReferencedEnvelope boundsFromTileRange(long minTileX, long maxTileX, long minTileY, long maxTileY, int zoom, int targetSrid) {
+//        log.info("minx:{},maxx:{}", minTileX, maxTileX);
+//        log.info("minTileY:{},maxTileY:{}", minTileY, maxTileY);
+//        TileLevelMetadata tileLevelMetadata = getTileLevelMetadata(zoom);
+//        double width = tileLevelMetadata.getResolution() * 256;
+//        double height = tileLevelMetadata.getResolution() * 256;
+//        double[] tileOrigin = {-20037508.3427892, 20037508.3427892};
+//        double minx = tileOrigin[0] + width * minTileX;
+//        double maxx = tileOrigin[0] + width * (maxTileX);
+//
+//        double miny = height * (tileLevelMetadata.getNumTilesHigh()-minTileY) - tileOrigin[1];
+//        double maxy = height * ( tileLevelMetadata.getNumTilesHigh()-maxTileY) - tileOrigin[1];
+//        BoxReferencedEnvelope boxReferencedEnvelope = new BoxReferencedEnvelope(sridConvertOpt.convert(new Envelope(minx, maxx, miny, maxy), 3857, targetSrid), targetSrid);
+//        System.out.println("===================");
+//        System.out.println(boxReferencedEnvelope.getWktString(4326));
+//        System.out.println("===================");
+//
+//        return boxReferencedEnvelope;
         validateXyz(zoom, (int) minTileX, (int) minTileY);
+
 
         // 计算四个角的瓦片边界
         // 左下角瓦片
         double minX = tileXToCoordinateX((int) minTileX, zoom);
-        double minY = tileYToCoordinateY((int) (maxTileY), zoom); // 注意Y轴方向
+        double minY = tileYToCoordinateY((int) (maxTileY), zoom);  // 注意Y轴方向
 
         // 右上角瓦片
         double maxX = tileXToCoordinateX((int) (maxTileX), zoom);
@@ -354,17 +377,17 @@ public class TileConverter3857Utils extends TileConverterCommon {
         }
 
         // 示例4：根据地面分辨率找层级
-        double targetResolution = 0.1; // 希望每像素0.1米
+        double targetResolution = 0.1;  // 希望每像素0.1米
         int zoom = converter.getZoomByResolution(targetResolution, 256);
         System.out.println("分辨率 " + targetResolution + " m/px 对应的层级: " + zoom);
 
         // 示例5：根据比例尺找层级
-        int zoomByScale = converter.getZoomByScale(10000, 256, 96); // 1:10000比例尺
+        int zoomByScale = converter.getZoomByScale(10000, 256, 96);  // 1:10000比例尺
         System.out.println("1:10000比例尺对应的层级: " + zoomByScale);
     }
 
     public static void Test4326() {
-        Wgs84EqualAxisTileUtils converter = new Wgs84EqualAxisTileUtils(ToolsConfig.of());
+        Wgs84SeparateAxisTileUtils converter = new Wgs84SeparateAxisTileUtils(ToolsConfig.of());
         TileLevelMetadata metadata1 = converter.getTileLevelMetadata(10);
         System.out.println(metadata1);
 
@@ -378,13 +401,14 @@ public class TileConverter3857Utils extends TileConverterCommon {
             System.out.println(meta);
         }
 
-        //        // 示例4：根据地面分辨率找层级
-        //        double targetResolution = 0.1;  // 希望每像素0.1米
-        //        int zoom = converter.getZoomByResolution(targetResolution, 256);
-        //        System.out.println("分辨率 " + targetResolution + " m/px 对应的层级: " + zoom);
-        //
-        //        // 示例5：根据比例尺找层级
-        //        int zoomByScale = converter.getZoomByScale(10000, 256, 96);  // 1:10000比例尺
-        //        System.out.println("1:10000比例尺对应的层级: " + zoomByScale);
+//        // 示例4：根据地面分辨率找层级
+//        double targetResolution = 0.1;  // 希望每像素0.1米
+//        int zoom = converter.getZoomByResolution(targetResolution, 256);
+//        System.out.println("分辨率 " + targetResolution + " m/px 对应的层级: " + zoom);
+//
+//        // 示例5：根据比例尺找层级
+//        int zoomByScale = converter.getZoomByScale(10000, 256, 96);  // 1:10000比例尺
+//        System.out.println("1:10000比例尺对应的层级: " + zoomByScale);
     }
+
 }

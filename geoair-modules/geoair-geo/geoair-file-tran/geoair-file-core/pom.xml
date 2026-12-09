@@ -4,12 +4,12 @@
   <parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-file-tran</artifactId>
-    <version>J8.1.6</version>
+    <version>J8.2.0</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-file-core</artifactId>
-  <version>J8.1.6</version>
+  <version>J8.2.0</version>
   <packaging>jar</packaging>
   <name>geoair-file-core</name>
 
@@ -41,7 +41,7 @@
   </scm>
   <properties>
     <java.version>8</java.version>
-    <geoair.version>J8.1.6</geoair.version>
+    <geoair.version>J8.2.0</geoair.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
   </properties>
@@ -77,6 +77,13 @@
       <version>${geotools.version}</version>
     </dependency>
     <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.13.2</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- 保留既有 JUnit 5 测试的编译依赖；当前 Surefire 版本执行新建的 JUnit 4 契约测试。 -->
+    <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <version>5.8.2</version>
@@ -86,6 +93,7 @@
 
   <build>
     <plugins>
+
 
     </plugins>
   </build>

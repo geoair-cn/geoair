@@ -5,12 +5,12 @@
   <parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-standard</artifactId>
-    <version>J8.1.6</version>
+    <version>J8.2.0</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-web</artifactId>
-  <version>J8.1.6</version>
+  <version>J8.2.0</version>
   <packaging>jar</packaging>
   <name>geoair-web</name>
   <description>Web库</description>
@@ -42,6 +42,13 @@
   <properties></properties>
   <dependencies>
 
+    <!-- 普通图片参数解析复用仅依赖 JDK 的公共核心。 -->
+    <dependency>
+      <groupId>cn.geoair.devkit</groupId>
+      <artifactId>geoair-tools</artifactId>
+      <version>${geoair.version}</version>
+    </dependency>
+
     <dependency>
       <groupId>cn.geoair.devkit</groupId>
       <artifactId>geoair-base</artifactId>
@@ -60,6 +67,13 @@
       <artifactId>spring-webmvc</artifactId>
       <version>${spring.version}</version>
       <optional>true</optional>
+    </dependency>
+
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.13.2</version>
+      <scope>test</scope>
     </dependency>
 
   </dependencies>

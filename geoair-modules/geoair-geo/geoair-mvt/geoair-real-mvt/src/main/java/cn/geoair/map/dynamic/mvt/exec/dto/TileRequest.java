@@ -2,6 +2,7 @@ package cn.geoair.map.dynamic.mvt.exec.dto;
 
 import cn.geoair.map.dynamic.mvt.tools.model.PbfInfo;
 import lombok.Data;
+import java.util.Map;
 
 /**
  * @author ：张逢吉
@@ -18,4 +19,7 @@ public class TileRequest {
 
     /** http请求地址 */
     String httpUrl;
+
+    /** 源几何处理及最终 PBF 实际输出类型计数；缓冲副本按传输要素计数。 */
+    Map<String, Long> geometryStatistics;
 }

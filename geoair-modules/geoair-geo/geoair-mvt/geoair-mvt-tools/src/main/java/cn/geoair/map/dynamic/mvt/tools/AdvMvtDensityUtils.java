@@ -4,12 +4,14 @@ import cn.geoair.base.log.GiLogger;
 import cn.geoair.base.log.GirLoggerFactory;
 import cn.geoair.map.dynamic.adv.query.result.GirAdvOneRow;
 import cn.geoair.map.dynamic.mvt.tools.model.*;
+
 import cn.geoair.map.dynamic.tools.GirGeoTools;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.StrUtil;
 import java.io.ByteArrayOutputStream;
 import java.util.*;
 import java.util.zip.GZIPOutputStream;
+ 
 import no.ecc.vectortile.VectorTileEncoder;
 import org.locationtech.jts.geom.*;
 import org.locationtech.jts.operation.union.UnaryUnionOp;
@@ -19,6 +21,7 @@ import org.locationtech.jts.simplify.TopologyPreservingSimplifier;
  * @author ：张逢吉
  * @date ：Created in 2025/12/29 13:56 @description： 处理瓦片丢弃的相关处理策略，与spark无关
  */
+ 
 public class AdvMvtDensityUtils {
     public static GiLogger log = GirLoggerFactory.getLogger();
     // MVT默认扩展尺寸（像素）
@@ -531,8 +534,8 @@ public class AdvMvtDensityUtils {
             Geometry geom = (Geometry) feature.get(pbfParam.getGeomFieldName());
             if (geom == null || geom.isEmpty()) continue;
 
-            Object featureRowIDValue = feature.get(VecConstant.FeatureRowID);
-            feature.remove(VecConstant.FeatureRowID); // 手动生成的Id不放到pbf里面
+            Object featureRowIDValue = feature.get(VecConstant.StatisticFeatureKey);
+            feature.remove(VecConstant.StatisticFeatureKey); // 统计去重键不进 pbf，统计阶段再用
 
             // 过滤需要保留的字段（includeFields + sysIncludeFields）
             Map<String, Object> featureCopy = new HashMap<>();
@@ -647,8 +650,8 @@ public class AdvMvtDensityUtils {
                     }
                 }
             }
-            // 恢复FeatureRowID
-            feature.put(VecConstant.FeatureRowID, featureRowIDValue);
+            // 恢复统计去重键（编码已结束，统计阶段还要用它去重）
+            feature.put(VecConstant.StatisticFeatureKey, featureRowIDValue);
         }
 
         PbfInfo pbfInfo =

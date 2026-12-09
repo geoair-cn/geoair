@@ -4,12 +4,12 @@
   <parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-geo</artifactId>
-    <version>J8.1.6</version>
+    <version>J8.2.0</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-mvt</artifactId>
-  <version>J8.1.6</version>
+  <version>J8.2.0</version>
   <packaging>pom</packaging>
   <name>geoair-mvt</name>
   <description>mvt相关模块的功能组合</description>
@@ -34,6 +34,7 @@
   <modules>
     <module>geoair-real-mvt</module>
     <module>geoair-static-mvt-spark</module>
+    <module>geoair-static-mvt-v4</module>
     <module>geoair-mvt-tools</module>
   </modules>
 
@@ -45,7 +46,7 @@
 
   <properties>
     <java.version>8</java.version>
-    <geoair.version>J8.1.6</geoair.version>
+    <geoair.version>J8.2.0</geoair.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
   </properties>

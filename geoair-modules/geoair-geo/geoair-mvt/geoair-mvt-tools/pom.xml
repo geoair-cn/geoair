@@ -1,105 +1,100 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
-  <parent>
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>cn.geoair.devkit</groupId>
+        <artifactId>geoair-mvt</artifactId>
+        <version>J8.2.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
     <groupId>cn.geoair.devkit</groupId>
-    <artifactId>geoair-mvt</artifactId>
-    <version>J8.1.6</version>
-    <relativePath>../pom.xml</relativePath>
-  </parent>
-  <groupId>cn.geoair.devkit</groupId>
-  <artifactId>geoair-mvt-tools</artifactId>
-  <version>J8.1.6</version>
-
-  <packaging>jar</packaging>
-  <name>geoair-mvt-tools</name>
-  <description>mvt的相关工具类</description>
-
-  <url>https://github.com/geoair-cn/geoair</url>
-
-  <licenses>
-    <license>
-      <name>The Apache Software License, cn.geoair.map.dynamic.tools.Version 2.0</name>
-      <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
-    </license>
-  </licenses>
-
-  <developers>
-    <developer>
-      <name>zhangfengji</name>
-      <email>zfj20250104@qq.com</email>
-      <organization>geoair</organization>
-      <organizationUrl>https://xmt.geoair.cn/</organizationUrl>
-    </developer>
-  </developers>
-
-  <scm>
-    <connection>https://github.com/geoair-cn/geoair.git</connection>
-    <developerConnection>scm:git:https://github.com:geoair-cn/geoair.git</developerConnection>
+    <artifactId>geoair-mvt-tools</artifactId>
+    <version>J8.2.0</version>
+    <packaging>jar</packaging>
+    <name>geoair-mvt-tools</name>
+    <description>MVT生成辅助与独立有界元数据解析工具</description>
     <url>https://github.com/geoair-cn/geoair</url>
-  </scm>
-  <properties>
-    <java.version>8</java.version>
-    <geoair.version>J8.1.6</geoair.version>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-  </properties>
-
-  <dependencies>
-
-    <dependency>
-      <groupId>cn.geoair.devkit</groupId>
-      <artifactId>geoair-dynamic-ds</artifactId>
-      <version>${geoair.version}</version>
-    </dependency>
-
-    <dependency>
-      <groupId>no.ecc.vectortile</groupId>
-      <artifactId>java-vector-tile</artifactId>
-      <version>${ecc.vectortile.version}</version>
-    </dependency>
-
-    <dependency>
-      <groupId>cn.geoair.devkit</groupId>
-      <artifactId>geoair-geo-tools</artifactId>
-      <version>${geoair.version}</version>
-    </dependency>
-
-    <dependency>
-      <groupId>cn.geoair.devkit</groupId>
-      <artifactId>geoair-adv-query</artifactId>
-      <version>${geoair.version}</version>
-    </dependency>
-
-    <dependency>
-      <groupId>org.projectlombok</groupId>
-      <artifactId>lombok</artifactId>
-      <version>${lombok.version}</version>
-      <optional>true</optional>
-    </dependency>
-
-    <dependency>
-      <groupId>org.geotools</groupId>
-      <artifactId>gt-referencing</artifactId>
-      <version>${geotools.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.geotools</groupId>
-      <artifactId>gt-main</artifactId>
-      <version>${geotools.version}</version>
-    </dependency>
-
-    <dependency>
-      <groupId>org.geotools</groupId>
-      <artifactId>gt-render</artifactId>
-      <version>${geotools.version}</version>
-    </dependency>
-
-    <dependency>
-      <groupId>org.locationtech.jts</groupId>
-      <artifactId>jts-core</artifactId>
-      <version>${jts.version}</version>
-    </dependency>
-  </dependencies>
-
+    <organization>
+        <name>GeoAir</name>
+        <url>https://xmt.geoair.cn/</url>
+    </organization>
+    <licenses>
+        <license>
+            <name>The Apache Software License, Version 2.0</name>
+            <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <name>zhangfengji</name>
+            <email>zfj20250104@qq.com</email>
+            <organization>geoair</organization>
+            <organizationUrl>https://xmt.geoair.cn/</organizationUrl>
+        </developer>
+    </developers>
+    <scm>
+        <connection>https://github.com/geoair-cn/geoair.git</connection>
+        <developerConnection>scm:git:https://github.com:geoair-cn/geoair.git</developerConnection>
+        <url>https://github.com/geoair-cn/geoair</url>
+    </scm>
+    <properties>
+        <java.version>8</java.version>
+        <geoair.version>J8.2.0</geoair.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>cn.geoair.devkit</groupId>
+            <artifactId>geoair-dynamic-ds</artifactId>
+            <version>${geoair.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>no.ecc.vectortile</groupId>
+            <artifactId>java-vector-tile</artifactId>
+            <version>${ecc.vectortile.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.geoair.devkit</groupId>
+            <artifactId>geoair-geo-tools</artifactId>
+            <version>${geoair.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.geoair.devkit</groupId>
+            <artifactId>geoair-adv-query</artifactId>
+            <version>${geoair.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.geotools</groupId>
+            <artifactId>gt-referencing</artifactId>
+            <version>${geotools.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.geotools</groupId>
+            <artifactId>gt-main</artifactId>
+            <version>${geotools.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.geotools</groupId>
+            <artifactId>gt-render</artifactId>
+            <version>${geotools.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.locationtech.jts</groupId>
+            <artifactId>jts-core</artifactId>
+            <version>${jts.version}</version>
+        </dependency>
+    </dependencies>
 </project>

@@ -4,21 +4,23 @@ import cn.geoair.base.util.GutilObject;
 import cn.geoair.map.dynamic.adv.query.IAdvExecutor;
 import cn.geoair.map.dynamic.adv.query.result.GirAdvOneRow;
 import cn.geoair.map.dynamic.mvt.dto.TileRequestParams;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtGeometryException;
 import cn.geoair.map.dynamic.mvt.tools.param.TileExecParams;
-import cn.geoair.map.dynamic.tools.GirGeoTools;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import java.util.ArrayList;
-import java.util.List;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Oracle Spatial 矢量瓦片执行器
- *
- * <p>Oracle 使用完全自包含的 SQL：SDO_GEOMETRY 包围盒直接写在 SELECT 中，
- *
  * <p>
+ * Oracle 使用完全自包含的 SQL：SDO_GEOMETRY 包围盒直接写在 SELECT 中，
+
+ * <p>
+
  */
 public class OracleVectorTileExecutor extends AbstractVectorTileExecutor {
 
@@ -37,25 +39,20 @@ public class OracleVectorTileExecutor extends AbstractVectorTileExecutor {
         String finalTbName;
         if (isSqlView) {
             String tbRemoveSqlSpaces = iAdvExecutor.tbRemoveSqlSpaces(tbNameOrSql);
-            finalTbName =
-                    iAdvExecutor.tbBuildAsTable(
-                            StrUtil.format("({})", tbRemoveSqlSpaces), tableAlias);
+            finalTbName = iAdvExecutor.tbBuildAsTable(
+                    StrUtil.format("({})", tbRemoveSqlSpaces), tableAlias);
         } else {
             String tbGetTableNameWithSchema =
                     iAdvExecutor.tbGetTableNameWithSchema(tbNameOrSql, schema);
-            finalTbName =
-                    iAdvExecutor.tbBuildAsTable(
-                            StrUtil.format("( select * from  {})", tbGetTableNameWithSchema),
-                            tableAlias);
+            finalTbName = iAdvExecutor.tbBuildAsTable(
+                    StrUtil.format("( select * from  {})", tbGetTableNameWithSchema), tableAlias);
         }
 
         // 校验必要参数
         Envelope dataExtent = tileExecParams.getDataExtent();
-        if (dataExtent == null
-                || requestParams.getSrid() == null
-                || requestParams.getGeomFieldName() == null
-                || requestParams.getDsId() == null) {
-            log.error("缺少必要参数，无法查询瓦片数据，当前参数：{}", requestParams.toString());
+        if (dataExtent == null || requestParams.getSrid() == null
+            || requestParams.getGeomFieldName() == null || requestParams.getDsId() == null) {
+            log.error("缺少必要参数，无法查询瓦片数据");
             return null;
         }
 
@@ -65,28 +62,20 @@ public class OracleVectorTileExecutor extends AbstractVectorTileExecutor {
 
         // Oracle 不用 WITH CTE，直接把 SDO_GEOMETRY 构造为内联子查询
         Envelope bufEnv = tileExecParams.getDataExtentBufferEnvelope();
-        String bboxExpr =
-                StrUtil.format(
-                        "SDO_GEOMETRY(2003, {}, NULL, SDO_ELEM_INFO_ARRAY(1,1003,3), SDO_ORDINATE_ARRAY({},{},{},{}))",
-                        sourceDataSrid,
-                        bufEnv.getMinX(),
-                        bufEnv.getMinY(),
-                        bufEnv.getMaxX(),
-                        bufEnv.getMaxY());
+        String bboxExpr = StrUtil.format(
+                "SDO_GEOMETRY(2003, {}, NULL, SDO_ELEM_INFO_ARRAY(1,1003,3), SDO_ORDINATE_ARRAY({},{},{},{}))",
+                sourceDataSrid,
+                bufEnv.getMinX(), bufEnv.getMinY(), bufEnv.getMaxX(), bufEnv.getMaxY());
 
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT ");
         if (ObjectUtil.isEmpty(keepFieldList) && !requestParams.isKeepFieldAll()) {
             sql.append(StrUtil.format("{}.{}", tableAlias, geomFieldName))
-                    .append(" as ")
-                    .append(GEOM_FIELD_ALIAS_IN_SQL);
+                    .append(" as ").append(GEOM_FIELD_ALIAS_IN_SQL);
         } else if (requestParams.isKeepFieldAll()) {
-            sql.append(tableAlias)
-                    .append(".*")
-                    .append(", ")
-                    .append(StrUtil.format("{}.{}", tableAlias, geomFieldName))
-                    .append(" as ")
-                    .append(GEOM_FIELD_ALIAS_IN_SQL);
+            sql.append(tableAlias).append(".*")
+                    .append(", ").append(StrUtil.format("{}.{}", tableAlias, geomFieldName))
+                    .append(" as ").append(GEOM_FIELD_ALIAS_IN_SQL);
         } else {
             List<String> aliasFields = new ArrayList<>();
             for (String field : keepFieldList) {
@@ -95,22 +84,14 @@ public class OracleVectorTileExecutor extends AbstractVectorTileExecutor {
                 }
             }
             sql.append(String.join(", ", aliasFields))
-                    .append(", ")
-                    .append(StrUtil.format("{}.{}", tableAlias, geomFieldName))
-                    .append(" as ")
-                    .append(GEOM_FIELD_ALIAS_IN_SQL);
+                    .append(", ").append(StrUtil.format("{}.{}", tableAlias, geomFieldName))
+                    .append(" as ").append(GEOM_FIELD_ALIAS_IN_SQL);
         }
 
-        sql.append(" FROM ")
-                .append(finalTbName)
-                .append(" WHERE SDO_RELATE(")
-                .append(geomField)
-                .append(", ")
-                .append(bboxExpr)
+        sql.append(" FROM ").append(finalTbName)
+                .append(" WHERE SDO_RELATE(").append(geomField).append(", ").append(bboxExpr)
                 .append(", 'MASK=ANYINTERACT') = 'TRUE'")
-                .append(" AND ")
-                .append(geomField)
-                .append(" IS NOT NULL");
+                .append(" AND ").append(geomField).append(" IS NOT NULL");
 
         return sql.toString();
     }
@@ -133,39 +114,33 @@ public class OracleVectorTileExecutor extends AbstractVectorTileExecutor {
         return "";
     }
 
+
     public void featuresTransform(GirAdvOneRow oneRow) {
+        sourceGeometries.incrementAndGet();
         try {
             String upperCase = GEOM_FIELD_ALIAS_IN_SQL.toUpperCase();
 
             Object o = oneRow.get(upperCase);
             if (GutilObject.isEmpty(o)) {
+                emptyGeometries.incrementAndGet();
                 oneRow.remove(upperCase);
+                oneRow.remove(GEOM_FIELD_ALIAS_IN_TRAN);
                 return;
             }
             Geometry geometry = oneRow.getGeometry(upperCase);
-            if (!ObjectUtil.equals(gridSrid, sourceDataSrid)) {
-                geometry =
-                        GirGeoTools.defaultInstance()
-                                .getSridOpt()
-                                .convert(geometry, sourceDataSrid, gridSrid);
-            }
-            Geometry finalGeometry = geometry;
-            if (geometry != null) {
-                try {
-                    Geometry gridExtentBufferBoxGeom =
-                            this.tileExecParams.getGridExtentBufferBoxGeom();
-                    finalGeometry = gridExtentBufferBoxGeom.intersection(geometry);
-                } catch (Exception e) {
-                    // 裁剪失败时忽略，后续 PipelineBuilder 会再裁剪
-                }
-            }
+            Geometry finalGeometry = prepareSourceGeometry(geometry);
+            oneRow.remove(GEOM_FIELD_ALIAS_IN_TRAN);
             if (finalGeometry != null && !finalGeometry.isEmpty()) {
                 oneRow.put(GEOM_FIELD_ALIAS_IN_TRAN, finalGeometry);
             }
             oneRow.remove(upperCase);
         } catch (Exception e) {
-            log.error("featuresTransform异常", e);
-            throw new RuntimeException("几何转换错误");
+            failedGeometries.incrementAndGet();
+            if (e instanceof MvtGeometryException) {
+                throw (MvtGeometryException) e;
+            }
+            throw new MvtGeometryException(requestParams.getGeometryMode(), "源几何解析、投影或派生失败");
         }
     }
+
 }

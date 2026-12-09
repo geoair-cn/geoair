@@ -3,14 +3,13 @@ package cn.geoair.comp.message.converter.jts.jackson.serializer.oracle;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
-import java.io.IOException;
 import oracle.sql.json.OracleJsonObject;
+
+import java.io.IOException;
 
 public class StdOracleJsonObjectSerializer extends JsonSerializer<OracleJsonObject> {
     @Override
-    public void serialize(
-            OracleJsonObject jsonObject, JsonGenerator gen, SerializerProvider serializers)
-            throws IOException {
+    public void serialize(OracleJsonObject jsonObject, JsonGenerator gen, SerializerProvider serializers) throws IOException {
         if (jsonObject == null) {
             gen.writeNull();
             return;

@@ -6,13 +6,13 @@
   <parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-base-parent</artifactId>
-    <version>J8.1.6</version>
+    <version>J8.2.0</version>
     <relativePath>../geoair-base-parent/pom.xml</relativePath>
   </parent>
 
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-standard</artifactId>
-  <version>J8.1.6</version>
+  <version>J8.2.0</version>
   <packaging>pom</packaging>
   <name>geoair-standard</name>
 
@@ -38,12 +38,14 @@
   <modules>
 
     <module>geoair-tools</module>
-    <module>geoair-log4j-processor</module>
+<!--    <module>geoair-log4j-processor</module>-->
     <module>geoair-base</module>
     <module>geoair-web</module>
     <module>geoair-core</module>
-    <module>geoair-orm</module>
-    <module>geoair-sdk</module>
+    <module>geoair-orm/geoair-orm-mybatis</module>
+    <module>geoair-orm/geoair-orm-mybatis-tk</module>
+    <module>geoair-orm/geoair-orm-mybatis-plus</module>
+    <module>geoair-orm/geoair-orm-springjpa</module>
 
   </modules>
 
@@ -55,7 +57,7 @@
   </scm>
 
   <properties>
-    <geoair.version>J8.1.6</geoair.version>
+    <geoair.version>J8.2.0</geoair.version>
     <skipTests>true</skipTests>
   </properties>
 
@@ -81,11 +83,11 @@
         <version>${geoair.version}</version>
       </dependency>
 
-      <dependency>
-        <groupId>cn.geoair.devkit</groupId>
-        <artifactId>geoair-log4j-processor</artifactId>
-        <version>${geoair.version}</version>
-      </dependency>
+<!--      <dependency>-->
+<!--        <groupId>cn.geoair.devkit</groupId>-->
+<!--        <artifactId>geoair-log4j-processor</artifactId>-->
+<!--        <version>${geoair.version}</version>-->
+<!--      </dependency>-->
 
       <dependency>
         <groupId>cn.geoair.devkit</groupId>
@@ -93,20 +95,10 @@
         <version>${geoair.version}</version>
       </dependency>
 
-      <dependency>
-        <groupId>cn.geoair.devkit</groupId>
-        <artifactId>geoair-sdk</artifactId>
-        <version>${geoair.version}</version>
-      </dependency>
 
       <dependency>
         <groupId>cn.geoair.devkit</groupId>
         <artifactId>geoair-orm-mybatis</artifactId>
-        <version>${geoair.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>cn.geoair.devkit</groupId>
-        <artifactId>geoair-orm-base</artifactId>
         <version>${geoair.version}</version>
       </dependency>
       <dependency>
@@ -127,11 +119,6 @@
         <version>${geoair.version}</version>
       </dependency>
 
-      <dependency>
-        <groupId>cn.geoair.devkit</groupId>
-        <artifactId>geoair-orm-spi</artifactId>
-        <version>${geoair.version}</version>
-      </dependency>
       <!-- soa -->
 
     </dependencies>

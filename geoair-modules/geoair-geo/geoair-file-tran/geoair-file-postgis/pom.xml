@@ -4,12 +4,12 @@
   <parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-file-tran</artifactId>
-    <version>J8.1.6</version>
+    <version>J8.2.0</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-file-postgis</artifactId>
-  <version>J8.1.6</version>
+  <version>J8.2.0</version>
   <packaging>jar</packaging>
   <name>geoair-file-postgis</name>
 
@@ -41,7 +41,7 @@
   </scm>
   <properties>
     <java.version>8</java.version>
-    <geoair.version>J8.1.6</geoair.version>
+    <geoair.version>J8.2.0</geoair.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
   </properties>
@@ -50,6 +50,11 @@
     <dependency>
       <groupId>cn.geoair.devkit</groupId>
       <artifactId>geoair-file-core</artifactId>
+      <version>${geoair.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>cn.geoair.devkit</groupId>
+      <artifactId>geoair-file-jdbc</artifactId>
       <version>${geoair.version}</version>
     </dependency>
     <dependency>
@@ -103,6 +108,7 @@
 
   <build>
     <plugins>
+
 
     </plugins>
   </build>

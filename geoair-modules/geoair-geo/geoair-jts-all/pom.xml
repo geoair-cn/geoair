@@ -4,12 +4,12 @@
   <parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-geo</artifactId>
-    <version>J8.1.6</version>
+    <version>J8.2.0</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-jts-all</artifactId>
-  <version>J8.1.6</version>
+  <version>J8.2.0</version>
 
   <packaging>jar</packaging>
   <name>geoair-jts-all</name>
@@ -169,6 +169,7 @@
       <version>${geotools.version}</version>
     </dependency>
 
+
     <dependency>
       <groupId>org.geotools</groupId>
       <artifactId>gt-wmts</artifactId>
@@ -238,7 +239,7 @@
 
     <dependency>
       <groupId>org.geotools</groupId>
-      <artifactId>gt-s3-geotiff</artifactId>
+      <artifactId>gt-s3-geotiff </artifactId>
       <version>${geotools.version}</version>
     </dependency>
 

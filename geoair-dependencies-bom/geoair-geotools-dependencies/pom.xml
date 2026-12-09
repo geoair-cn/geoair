@@ -6,12 +6,12 @@
   <parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-dependencies-bom</artifactId>
-    <version>J8.1.6</version>
+    <version>J8.2.0</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-geotools-dependencies</artifactId>
-  <version>J8.1.6</version>
+  <version>J8.2.0</version>
   <packaging>pom</packaging>
   <name>geoair-geotools-dependencies</name>
   <description>geotools 的依赖声明</description>
@@ -77,6 +77,13 @@
         <groupId>no.ecc.vectortile</groupId>
         <artifactId>java-vector-tile</artifactId>
         <version>${ecc.vectortile.version}</version>
+      </dependency>
+
+      <!-- VectorTile 生成代码需要 GeneratedMessageV3，不能被 Hadoop 3.2 的 protobuf 2.5.0 降级。 -->
+      <dependency>
+        <groupId>com.google.protobuf</groupId>
+        <artifactId>protobuf-java</artifactId>
+        <version>${protobuf.version}</version>
       </dependency>
 
       <dependency>
@@ -186,7 +193,7 @@
 
       <dependency>
         <groupId>org.geotools</groupId>
-        <artifactId>gt-s3-geotiff</artifactId>
+        <artifactId>gt-s3-geotiff </artifactId>
         <version>${geotools.version}</version>
       </dependency>
       <dependency>

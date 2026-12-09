@@ -2,37 +2,17 @@ package cn.geoair.map.tile.forge.core.zip;
 
 import cn.geoair.base.log.GiLogger;
 import cn.geoair.base.log.GirLoggerFactory;
+ 
+
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.attribute.BasicFileAttributes;
 
+ 
 public class LocalCompressionHandler extends AbstractZipCompressionHandler {
     public static GiLogger log = GirLoggerFactory.getLogger();
-
-    @Override
-    public List<byte[]> readFileByChunks(
-            String source, long startOffset, long totalSize, int chunkSize) throws IOException {
-
-        List<byte[]> chunks = new ArrayList<>();
-        long remaining = totalSize;
-        long currentOffset = startOffset;
-
-        try (RandomAccessFile raf = new RandomAccessFile(source, "r")) {
-            while (remaining > 0) {
-                int readSize = (int) Math.min(chunkSize, remaining);
-                byte[] chunk = new byte[readSize];
-                raf.seek(currentOffset);
-                raf.readFully(chunk);
-                chunks.add(chunk);
-
-                currentOffset += readSize;
-                remaining -= readSize;
-            }
-        }
-        return chunks;
-    }
 
     @Override
     protected byte[] readRange(String source, long start, long end) throws IOException {
@@ -56,4 +36,14 @@ public class LocalCompressionHandler extends AbstractZipCompressionHandler {
         }
         return file.length();
     }
+
+    @Override
+    public String getSourceVersion(String source) {
+        try {
+            BasicFileAttributes attributes = Files.readAttributes(new File(source).toPath(), BasicFileAttributes.class);
+            return attributes.size() + ":" + attributes.lastModifiedTime() + ":" + attributes.fileKey();
+        } catch (IOException e) { throw new ZipReadException(ZipReadFailure.READ_FAILED, "无法读取ZIP源文件信息", e); }
+    }
+
+
 }

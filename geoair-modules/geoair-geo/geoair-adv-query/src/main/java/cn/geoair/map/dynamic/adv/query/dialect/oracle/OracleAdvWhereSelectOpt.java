@@ -14,12 +14,7 @@ public class OracleAdvWhereSelectOpt extends AbstractExecAdvWhereSelectOpt {
     protected IAdvBaseOpt baseOpt;
     protected IAdvSimplePageOpt simplePagePreOpt;
     protected IAdvGeoPreOpt iAdvGeoPreOpt;
-
-    public OracleAdvWhereSelectOpt(
-            IDataSourceGetter dataSourceGetter,
-            IAdvBaseOpt baseOpt,
-            IAdvSimplePageOpt pgAdvSimplePageOpt,
-            IAdvGeoPreOpt iAdvGeoPreOpt) {
+    public OracleAdvWhereSelectOpt(IDataSourceGetter dataSourceGetter, IAdvBaseOpt baseOpt, IAdvSimplePageOpt pgAdvSimplePageOpt, IAdvGeoPreOpt iAdvGeoPreOpt) {
         super(dataSourceGetter);
         this.baseOpt = baseOpt;
         this.simplePagePreOpt = pgAdvSimplePageOpt;

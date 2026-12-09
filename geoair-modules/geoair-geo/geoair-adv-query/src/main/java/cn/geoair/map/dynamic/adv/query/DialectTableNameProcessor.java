@@ -1,6 +1,7 @@
 package cn.geoair.map.dynamic.adv.query;
 
 import cn.geoair.comp.dynamic.ds.base.IDsDataSourceOpt;
+import cn.geoair.map.dynamic.adv.query.enums.AdvOperatorEnums;
 
 /**
  * 数据库方言表名处理器接口 定义表名、Schema相关的通用操作规范，适配不同数据库方言实现 约定 ：以tb开头
@@ -23,7 +24,7 @@ public interface DialectTableNameProcessor {
      * （默认Schema）获取带Schema的完整表名
      *
      * @param dsDataSourceOpt
-     * @param tableName 原始表名（可含Schema，也可不含）
+     * @param tableName       原始表名（可含Schema，也可不含）
      * @return 带Schema的标准表名（如 "public"."user"）
      */
     String tbGetTableNameWithSchema(IDsDataSourceOpt dsDataSourceOpt, String tableName);
@@ -32,8 +33,8 @@ public interface DialectTableNameProcessor {
      * （指定Schema）获取带Schema的完整表名
      *
      * @param dsDataSourceOpt
-     * @param tableName 原始表名（可含Schema，也可不含）
-     * @param schemaName 指定的Schema名（优先级低于表名中提取的Schema）
+     * @param tableName       原始表名（可含Schema，也可不含）
+     * @param schemaName      指定的Schema名（优先级低于表名中提取的Schema）
      * @return 带Schema的标准表名
      */
     String tbGetTableNameWithSchema(
@@ -87,7 +88,9 @@ public interface DialectTableNameProcessor {
      */
     String tbUnquoteSchemaName(String quotedSchemaName);
 
-    /** 字段名转义（PG用""，MySQL用`） */
+    /**
+     * 字段名转义（PG用""，MySQL用`）
+     */
     String tbQuoteFieldName(String fieldName);
 
     /**
@@ -114,28 +117,44 @@ public interface DialectTableNameProcessor {
     String tbRemoveSqlSpaces(String sqlView);
 
     /**
-     * 构建基于sql的 alias语句 之所以有这个方法，是因为 oracle对于这个动作中间是没有as这个字符串的
+     * 构建基于sql的 alias语句  之所以有这个方法，是因为 oracle对于这个动作中间是没有as这个字符串的
      *
-     * @param startFragment 有待定义别名的片段 示例 （select * from user ）
-     * @param aliasTableName 别名 示例 alias_t
+     * @param startFragment  有待定义别名的片段 示例 （select * from user ）
+     * @param aliasTableName 别名  示例  alias_t
      * @return （select * from user ）as alias_t
      */
     String tbBuildAsTable(String startFragment, String aliasTableName);
 
-    /** 构建分页SQL */
+
+    /**
+     * 构建分页SQL
+     */
     String tbBuildPageSql(String noPageSql, int pageSize, long offset);
 
-    /** 构建分页SQL */
+    /**
+     * 构建分页SQL
+     */
     String tbBuildPageSql(String noPageSql, int pageNum, int pageSize, boolean pageNumStartZero);
 
-    /** 获取分页的startRow */
+    /**
+     * 获取分页的startRow
+     */
     long getPageOffset(int pageNum, int pageSize, boolean pageNumStartZero);
 
     /**
      * 不进行具体的值填充，只进行 ? 占位符填充
      *
      * @param noPageSql
-     * @return noPageSql LIMIT ? OFFSET ?
+     * @return noPageSql  LIMIT ? OFFSET ?
      */
     String tbBuildPageSql(String noPageSql);
+
+    /**
+     * 返回当前方言的条件操作符 SQL；方言可在这里改写或拒绝不兼容操作符。
+     */
+    default String tbGetOperatorSql(AdvOperatorEnums operator) {
+        return operator.getSqlValue();
+    }
+
+
 }

@@ -5,14 +5,17 @@ import cn.geoair.base.log.GirLoggerFactory;
 import cn.geoair.map.dynamic.adv.query.result.GirAdvOneRow;
 import cn.geoair.map.dynamic.mvt.dto.TileGlobalConfig;
 import cn.geoair.map.dynamic.mvt.tools.PipelineBuilder;
+import cn.geoair.map.dynamic.mvt.tools.geometry.MvtFeatureIdentity;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+ 
 import no.ecc.vectortile.VectorTileEncoder;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 
 /** 基于Consumer模式的VectorTile PBF构建器 */
+ 
 public class VectorTileBuilderConsumerByJts extends VectorTileBuilderConsumer {
     public static GiLogger log = GirLoggerFactory.getLogger();
     // 瓦片范围
@@ -66,6 +69,8 @@ public class VectorTileBuilderConsumerByJts extends VectorTileBuilderConsumer {
     }
 
     public void buildOne(GirAdvOneRow feature) {
+        // Helper 扩展仍可修改当前行，但不能修改调用方或其它模式复用的对象。
+        feature = copyFeature(feature);
         if (customTransformConsumer != null) {
             customTransformConsumer.accept(feature, tileGlobalConfig);
         }
@@ -83,8 +88,29 @@ public class VectorTileBuilderConsumerByJts extends VectorTileBuilderConsumer {
             featureCopy.put(entry.getKey(), value);
         }
         featureCopy.remove("geom");
+        String idField = tileGlobalConfig == null || tileGlobalConfig.getTileRequestParams() == null
+                ? null : tileGlobalConfig.getTileRequestParams().getIdFieldName();
+        Object identity = idField == null ? null : featureCopy.get(idField);
+        if (identity != null) {
+            featureCopy.put(idField, MvtFeatureIdentity.attributeId(identity));
+        }
         Geometry transform = pipelineBuilder.transform(geom);
-        encoder.addFeature(layerName, featureCopy, transform);
+        Long numericId = MvtFeatureIdentity.numericId(identity);
+        if (numericId == null) {
+            encoder.addFeature(layerName, featureCopy, transform);
+        } else {
+            encoder.addFeature(layerName, featureCopy, transform, numericId);
+        }
+    }
+
+    private static GirAdvOneRow copyFeature(GirAdvOneRow source) {
+        GirAdvOneRow result = GirAdvOneRow.ofByMap(source);
+        for (Map.Entry<String, Object> entry : result.entrySet()) {
+            if (entry.getValue() instanceof Geometry) {
+                entry.setValue(((Geometry) entry.getValue()).copy());
+            }
+        }
+        return result;
     }
 
     /** 构建最终的PBF字节数组 所有要素推送完成后调用此方法 */

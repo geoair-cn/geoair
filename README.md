@@ -14,7 +14,7 @@ GeoAir Framework 是一个**面向企业级 GIS（地理信息系统）开发的
 ## 🏗️ 整体架构
 
 ```
-geoair-framework (根 POM, J8.1.6)
+geoair-framework (根 POM, J8-dev-SNAPSHOT)
 │
 ├── geoair-dependencies-bom/         ← 依赖版本管理中心（5 个领域 BOM）
 │   ├── geoair-geotools-dependencies/     GeoTools 28.6.1 + JTS 1.19.0
@@ -34,8 +34,7 @@ geoair-framework (根 POM, J8.1.6)
 │   ├── geoair-base/                     接口/抽象层（Gi* 接口）
 │   ├── geoair-core/                     SPI 实现层（Spring 适配）
 │   ├── geoair-web/                      Web 公共组件（会话/权限/日志/MIME）
-│   ├── geoair-orm/                      ORM 抽象（5 种实现）
-│   ├── geoair-sdk/                      SDK 统一输出
+│   ├── geoair-orm/                      ORM 适配与持久层接口
 │   └── geoair-tools/                    通用工具集
 │
 └── geoair-modules/                  ← 业务功能组件
@@ -87,14 +86,42 @@ geoair-framework
 
 ## 📦 版本历史
 
-| 版本号 | 发布日期 | 核心变更 |
-|--------|----------|----------|
-| `23.1.0` | 2023-08-01 | 初始版本：标准库、GIS 空间处理、动态数据源、瓦片工具 |
-| `23.1.2-M2` | 2026-03-13 | Bug 修复、性能优化、新功能模块 |
-| `J8.1.0-RC2` | 2026-03-15 | 统一 Group ID 为 `cn.geoair.devkit`；新版本号体系 `J8.x.x`；兼容 JDK 11+ |
-| `J8.1.6` | 当前开发版 | 持续迭代中 |
+| 版本号 / 分支 | 日期 / 状态 | 核心变更 |
+|---------------|-------------|----------|
+| `23.1.0` | 2026-02-27（Git 标签） | 合并标准库与高级查询库，修复 Maven 依赖传递问题 |
+| `23.1.2-M2` | 2026-03-13 | 旧版本体系的维护发布，整理模块与依赖 |
+| `J8.1.0-RC1 / RC2` | 2026-03（候选版） | 启用 `J8.x.x` 版本体系，整理标准库、GIS 与数据源模块；RC1 标签日期为 03-15，RC2 独立发布日期待核实 |
+| `J8.1.1` | 2026-03-27 | 切换 Fastjson2，完善数据源包装，修复 Bean 名称冲突与数据源管理页面问题 |
+| `J8.1.2` | 2026-04-16 | 完善高级查询与多条件组装，补充多数据源管理、线程池隔离及 MyBatis 接口适配 |
+| `J8.1.3` | 2026-05-19 | 新增 Lambda 条件过滤，完善 upsert，修复 WHERE 构建和空查询字段处理 |
+| `J8.1.4` | 2026-06-12 | 完善 ORM SPI、多数据源快速创建与 API 文档鉴权，调整瓦片层级元数据 |
+| `J8.1.5` | 2026-07-24 | 完善达梦基础适配和字段类型处理，支持输入流瓦片响应，修复归档扫描中断与进度反馈 |
+| `J8.1.6` | 2026-08-31 | 统一瓦片范围与坐标方向处理，补充几何格式、坐标数组和测量能力，完善字体查找与瓦片响应 |
+| `J8.1.6`（R2 维护分支） | 2026-09-16 | 新增 V3 多图层静态切片、SQLite 与 SQL Server 方言，完善 JDBC 空间读写、同网格瓦片直出与缓存 |
+| `J8.1.7` | 2026-09-30 | 新增无需 Spark 运行时的 V4 静态切片引擎，完善 ZIP64、分块并发扫描、S3 范围读取及 ArcGIS 预缓存读取 |
+| `J8.1.8` | 2026-11-25 | 完善 ZIP 按需读取与归档索引，新增图层级上游鉴权、WMTS 多格式元数据、逐像素裁切、父级瓦片回退及公平预缓存调度 |
+| [`J8.2.0`](https://repo.maven.apache.org/maven2/cn/geoair/devkit/geoair-framework-bom/J8.2.0/) | 2026-12-08 | 精简发布构件，合并数据库服务、ORM 和 SDK 模块，统一 MVT 几何输出，增加影像格式转换和原始 PBF 归档读取 |
+| `J8-dev-SNAPSHOT` | 当前开发版 | 后续开发与回归验证 |
 
-> **版本号规则**: `J8` 表示基于 Java 8 开发（兼容 JDK 11+），后跟主版本号、次版本号。旧版 `23.x.x` 建议逐步迁移至 `J8.x.x` 体系。
+历史版本日期依据 Git 记录，Maven Central 正式版本按上线日期记录。
+`feature/J8.1.0` 分支最终 POM 版本为 `J8.1.1`；`release/J8.1.6-R2` 的 POM 仍为 `J8.1.6`，R2 不是独立 Maven 版本号。
+
+> **版本号规则**：`J8` 系列采用 Java 8 编译目标，正式版本使用 `J8.x.x`，当前开发版本为 `J8-dev-SNAPSHOT`。各模块的运行环境还需符合其依赖要求；旧版 `23.x.x` 可按实际使用模块迁移至 `J8.x.x` 系列。
+
+### 发布计划
+
+`J8.2.0` 为 Java 8 发布线当前稳定版。新项目可导入 BOM `cn.geoair.devkit:geoair-framework-bom:J8.2.0`。后续开发使用 `J8-dev-SNAPSHOT`，正式发布时整条版本线统一升版，每次上传包控制在 500 个文件以下。本次上传包包含 464 个文件。
+
+直接依赖旧构件的项目按下表迁移。
+
+| 旧构件 | J8.2.0 迁移方式 |
+|---|---|
+| `geoair-db-service-core` | 使用 `geoair-db-service-spring-boot-starter` |
+| `geoair-jdbc-url` | 使用 `geoair-tools`，使用 JDBC URL 功能的项目显式声明所需的 Hutool 依赖 |
+| `geoair-orm-spi` | 使用 `geoair-orm-springjpa` |
+| `geoair-sdk` | 通用 HTTP、上传和校验能力使用 `geoair-tools`，依赖 Gir JSON、Servlet 或缓存的 SDK 入口使用 `geoair-core` |
+
+CSV、GeoJSON 和 Shapefile 代码已合并到源码模块 `geoair-file-formats`。文件转换模块通过源码构建交付。
 
 ## 🧩 核心功能模块
 
@@ -136,7 +163,6 @@ geoair-framework
 | `geoair-orm-mybatis-plus` | MyBatis-Plus | 增强工具、Lambda 查询 |
 | `geoair-orm-mybatis-tk` | 通用 Mapper | 单表 CRUD 简化 |
 | `geoair-orm-springjpa` | Spring Data JPA | JPA 规范实现 |
-| `geoair-orm-spi` | SPI 抽象层 | 框架扩展点 |
 
 ### 2. GIS 地理空间处理 (`geoair-geo`)
 
@@ -263,7 +289,7 @@ DataSourceWrapper (Druid/Hikari/BoneCP/C3P0/DBCP2)     ← 连接池适配
 <parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-base-parent</artifactId>
-    <version>J8.1.6</version>
+    <version>J8-dev-SNAPSHOT</version>
 </parent>
 
 <!-- 方式二：仅导入依赖管理 -->
@@ -272,7 +298,7 @@ DataSourceWrapper (Druid/Hikari/BoneCP/C3P0/DBCP2)     ← 连接池适配
         <dependency>
             <groupId>cn.geoair.devkit</groupId>
             <artifactId>geoair-base-parent</artifactId>
-            <version>J8.1.6</version>
+            <version>J8-dev-SNAPSHOT</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -287,7 +313,7 @@ DataSourceWrapper (Druid/Hikari/BoneCP/C3P0/DBCP2)     ← 连接池适配
 <dependency>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-standard</artifactId>
-    <version>J8.1.6</version>
+    <version>J8-dev-SNAPSHOT</version>
     <type>pom</type>
 </dependency>
 
@@ -295,21 +321,21 @@ DataSourceWrapper (Druid/Hikari/BoneCP/C3P0/DBCP2)     ← 连接池适配
 <dependency>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-geo-tools</artifactId>
-    <version>J8.1.6</version>
+    <version>J8-dev-SNAPSHOT</version>
 </dependency>
 
 <!-- 动态数据源 -->
 <dependency>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-dynamic-ds</artifactId>
-    <version>J8.1.6</version>
+    <version>J8-dev-SNAPSHOT</version>
 </dependency>
 
 <!-- API 文档 -->
 <dependency>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-knife4j-springdoc-spring-boot-starter</artifactId>
-    <version>J8.1.6</version>
+    <version>J8-dev-SNAPSHOT</version>
 </dependency>
 ```
 

@@ -65,7 +65,7 @@ public class AdvMvtTileUtils {
 			ymin = dataExtentBox.getMinY();
 			xmax = dataExtentBox.getMaxX();
 			ymax = dataExtentBox.getMaxY();
-			dataExtent = new Envelope(xmin, ymin, xmax, ymax);
+			dataExtent = new Envelope(xmin, xmax, ymin, ymax);
 		}
 		else {
 			dataExtent = gridExtent;

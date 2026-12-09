@@ -159,8 +159,7 @@ public class AdvBeanMappingMeta {
             registerLookup(propertyMeta.getPropertyName(), propertyMeta);
             registerLookup(propertyMeta.resolveColumnName(false), propertyMeta);
             registerLookup(StrUtil.toUnderlineCase(propertyMeta.getPropertyName()), propertyMeta);
-            registerLookup(
-                    StrUtil.toUnderlineCase(propertyMeta.resolveColumnName(false)), propertyMeta);
+            registerLookup(StrUtil.toUnderlineCase(propertyMeta.resolveColumnName(false)), propertyMeta);
             if (propertyMeta.isId()) {
                 idProperties.add(propertyMeta);
             }
@@ -176,8 +175,7 @@ public class AdvBeanMappingMeta {
         normalizedLookup.put(normalize(cleaned), meta);
     }
 
-    private boolean matchesIgnore(
-            AdvBeanPropertyMeta property, Collection<String> ignoreFieldNames) {
+    private boolean matchesIgnore(AdvBeanPropertyMeta property, Collection<String> ignoreFieldNames) {
         for (String ignore : ignoreFieldNames) {
             if (ignore == null) {
                 continue;
@@ -238,7 +236,6 @@ public class AdvBeanMappingMeta {
         private final Class<?> propertyType;
         private final boolean ignored;
         private final boolean id;
-
         @SuppressWarnings("rawtypes")
         private final AdvTypeHandler advTypeHandler;
 
@@ -264,9 +261,8 @@ public class AdvBeanMappingMeta {
         public static AdvBeanPropertyMeta of(Class<?> beanClass, Field field) {
             String propertyName = field.getName();
             String explicitColumnName = resolveExplicitColumnName(field);
-            boolean ignored =
-                    field.getAnnotation(GirTransient.class) != null
-                            || field.getAnnotation(Transient.class) != null;
+            boolean ignored = field.getAnnotation(GirTransient.class) != null
+                    || field.getAnnotation(Transient.class) != null;
             boolean id = field.getAnnotation(Id.class) != null;
             GaModelField gaModelField = field.getAnnotation(GaModelField.class);
             if (gaModelField != null && gaModelField.isID()) {
@@ -280,25 +276,12 @@ public class AdvBeanMappingMeta {
                     advTypeHandler = handlerClass.getDeclaredConstructor().newInstance();
                 } catch (Exception e) {
                     throw new RuntimeException(
-                            "实例化类型处理器失败: "
-                                    + handlerClass.getName()
-                                    + " (字段: "
-                                    + beanClass.getName()
-                                    + "."
-                                    + propertyName
-                                    + ")",
-                            e);
+                            "实例化类型处理器失败: " + handlerClass.getName()
+                                    + " (字段: " + beanClass.getName() + "." + propertyName + ")", e);
                 }
             }
             return new AdvBeanPropertyMeta(
-                    beanClass,
-                    field,
-                    propertyName,
-                    explicitColumnName,
-                    field.getType(),
-                    ignored,
-                    id,
-                    advTypeHandler);
+                    beanClass, field, propertyName, explicitColumnName, field.getType(), ignored, id, advTypeHandler);
         }
 
         public Class<?> getBeanClass() {

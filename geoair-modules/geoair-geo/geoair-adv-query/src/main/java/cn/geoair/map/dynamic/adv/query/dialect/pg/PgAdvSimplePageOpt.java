@@ -9,7 +9,9 @@ import cn.geoair.map.dynamic.adv.query.IAdvDDLOpt;
 import cn.geoair.map.dynamic.adv.query.IAdvGeoPreOpt;
 import cn.geoair.map.dynamic.adv.query.dialect.AbstractExecAdvSimplePageOpt;
 
-/** PG 带参数分页实现类 */
+/**
+ * PG 带参数分页实现类
+ */
 public class PgAdvSimplePageOpt extends AbstractExecAdvSimplePageOpt {
 
     protected static final GiLogger log = GirLoggerFactory.getLogger();
@@ -21,11 +23,7 @@ public class PgAdvSimplePageOpt extends AbstractExecAdvSimplePageOpt {
 
     protected IAdvDDLOpt advDDLOpt;
 
-    public PgAdvSimplePageOpt(
-            IDataSourceGetter dataSourceGetter,
-            IAdvBaseOpt baseOpt,
-            IAdvGeoPreOpt advGeoPreOpt,
-            IAdvDDLOpt advDDLOpt) {
+    public PgAdvSimplePageOpt(IDataSourceGetter dataSourceGetter, IAdvBaseOpt baseOpt, IAdvGeoPreOpt advGeoPreOpt, IAdvDDLOpt advDDLOpt) {
         super(dataSourceGetter);
         this.baseOpt = baseOpt;
         this.advDDLOpt = advDDLOpt;
@@ -51,4 +49,5 @@ public class PgAdvSimplePageOpt extends AbstractExecAdvSimplePageOpt {
     protected IAdvGeoPreOpt getAdvGeoPreOpt() {
         return advGeoPreOpt;
     }
+
 }

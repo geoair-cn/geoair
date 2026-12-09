@@ -6,12 +6,12 @@
   <parent>
     <groupId>cn.geoair.devkit</groupId>
     <artifactId>geoair-standard</artifactId>
-    <version>J8.1.6</version>
+    <version>J8.2.0</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-log4j-processor</artifactId>
-  <version>J8.1.6</version>
+  <version>J8.2.0</version>
   <packaging>jar</packaging>
   <name>geoair-log4j-processor</name>
   <description>GirLog4j 注解处理器，编译期自动注入日志字段</description>
@@ -68,22 +68,6 @@
 
   </dependencies>
 
-  <build>
-    <pluginManagement>
-      <plugins></plugins>
-    </pluginManagement>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <configuration>
-          <!-- 处理器模块自身不需要注解处理，避免 javac 在编译期间尝试加载尚未生成的 provider 类 -->
-          <proc>none</proc>
-        </configuration>
-      </plugin>
-    </plugins>
-  </build>
-
   <profiles>
     <profile>
       <id>jdk8-tools</id>
@@ -102,5 +86,21 @@
       </dependencies>
     </profile>
   </profiles>
+
+  <build>
+    <pluginManagement>
+      <plugins></plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <!-- 处理器模块自身不需要注解处理，避免 javac 在编译期间尝试加载尚未生成的 provider 类 -->
+          <proc>none</proc>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 
 </project>

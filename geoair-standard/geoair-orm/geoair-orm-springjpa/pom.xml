@@ -4,13 +4,13 @@
   <modelVersion>4.0.0</modelVersion>
   <parent>
     <groupId>cn.geoair.devkit</groupId>
-    <artifactId>geoair-orm</artifactId>
-    <version>J8.1.6</version>
-    <relativePath>../pom.xml</relativePath>
+    <artifactId>geoair-standard</artifactId>
+    <version>J8.2.0</version>
+    <relativePath>../../pom.xml</relativePath>
   </parent>
   <groupId>cn.geoair.devkit</groupId>
   <artifactId>geoair-orm-springjpa</artifactId>
-  <version>J8.1.6</version>
+  <version>J8.2.0</version>
   <packaging>jar</packaging>
 
   <name>geoair-springjpa</name>
@@ -42,11 +42,6 @@
 
   <dependencies>
 
-    <dependency>
-      <groupId>cn.geoair.devkit</groupId>
-      <artifactId>geoair-orm-spi</artifactId>
-      <version>${geoair.version}</version>
-    </dependency>
 
     <dependency>
       <groupId>cn.geoair.devkit</groupId>
@@ -67,6 +62,23 @@
       <optional>true</optional>
     </dependency>
 
+    <dependency>
+      <groupId>javax.persistence</groupId>
+      <artifactId>javax.persistence-api</artifactId>
+      <version>${javax-persistence.version}</version>
+      <optional>true</optional>
+    </dependency>
+    <dependency>
+      <groupId>javax.annotation</groupId>
+      <artifactId>javax.annotation-api</artifactId>
+      <version>${javax-annotation.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>tk.mybatis</groupId>
+      <artifactId>mapper-core</artifactId>
+      <version>${mapper-module.version}</version>
+      <optional>true</optional>
+    </dependency>
   </dependencies>
 
 </project>
